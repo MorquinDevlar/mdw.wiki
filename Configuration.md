@@ -14,21 +14,28 @@ mdw.config.widgetHeight = 200
 mdw.config.titleHeight = 25
 mdw.config.minWidgetHeight = 50
 
--- Colors (CSS format)
-mdw.config.sidebarBackground = "rgb(26,24,21)"
-mdw.config.widgetBackground = "rgb(30,30,30)"
-mdw.config.headerBackground = "rgb(38,38,38)"
+-- Theme
+mdw.config.theme = "emerald"  -- gold, fantasy, emerald, sapphire, ruby, slate, violet, copper
 
--- Text colors (decho format: R,G,B)
-mdw.config.headerTextColor = "140,120,80"
+-- Colors (RGB tuples, theme-aware)
+mdw.config.colors.sidebar = { 26, 24, 21 }
+mdw.config.colors.headerText = { 184, 134, 11 }
 
 -- Typography
 mdw.config.fontFamily = "JetBrains Mono NL"
-mdw.config.fontSize = 11
+mdw.config.contentFontSize = 11
 
 -- Rebuild styles after changing colors
 mdw.buildStyles()
 ```
+
+## Color System
+
+Colors are defined as RGB tuples in `mdw.config.colors`. CSS and decho values are derived automatically by `mdw.buildStyles()`. When customizing colors, modify the tuples rather than derived CSS strings.
+
+Themes override specific color keys from `mdw.config.colors`. The default "gold" theme uses the base colors as-is. Changing `mdw.config.theme` and calling `mdw.buildStyles()` applies a different theme.
+
+Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **ruby**, **slate**, **violet**, **copper**.
 
 ## All Configuration Options
 
@@ -46,14 +53,19 @@ mdw.buildStyles()
 | | `minWidgetWidth` | 50 | Minimum width for side-by-side widgets |
 | | `minFloatingWidth` | 100 | Minimum width for floating widgets |
 | **Layout** |
+| | `dockGap` | 5 | Gap between sidebars/bottom bar and main window (px) |
 | | `dockSplitterWidth` | 4 | Width of dock edge splitters (resize handles) |
 | | `separatorHeight` | 2 | Height of horizontal separators (header/prompt) |
+| | `dropIndicatorHeight` | 2 | Height of drop target indicators |
 | | `widgetSplitterHeight` | 2 | Height of between-widget splitters (vertical resize) |
 | | `widgetSplitterWidth` | 2 | Width of between-widget splitters (horizontal resize) |
-| | `resizeBorderWidth` | 2 | Width of floating widget resize handles |
+| | `resizeBorderWidth` | 2 | Visual width of floating widget resize borders |
+| | `resizeHitWidth` | 8 | Click target width for resize borders |
+| | `resizeCornerSize` | 10 | How far corner grab zones extend along each adjacent edge |
+| | `resizeHandleHitPad` | 4 | Extra hit area above bottom resize handle (px) |
 | | `headerHeight` | 30 | Height of top header bar |
 | | `promptBarHeight` | 30 | Height of bottom prompt bar |
-| | `minPromptBarHeight` | 20 | Minimum prompt bar height when resizing |
+| | `minPromptBarHeight` | 25 | Minimum prompt bar height when resizing |
 | | `widgetMargin` | 2 | Margin around widgets in docks |
 | **Tabs** |
 | | `tabBarHeight` | 22 | Height of tab button bar |
@@ -61,14 +73,16 @@ mdw.buildStyles()
 | **Menus** |
 | | `menuItemHeight` | 28 | Height of dropdown menu items |
 | | `menuPadding` | 8 | Vertical padding inside dropdown menus |
-| | `menuPaddingLeft` | 10 | Left padding for menu item text |
-| | `headerButtonWidth` | 80 | Width of header menu buttons |
-| | `menuWidth` | 150 | Width of dropdown menus |
+| | `menuPaddingLeft` | 10 | Left padding for menu items (px) |
+| | `headerButtonPadding` | 12 | Right-side padding for header menu buttons |
+| | `menuWidth` | 150 | Width of Sidebars and Widgets dropdown menus |
+| | `layoutMenuWidth` | 250 | Width of Font Size dropdown menu |
+| | `themeMenuWidth` | 120 | Width of Theme dropdown menu |
 | | `menuOverlap` | 4 | Overlap between menu and header button border |
 | **Margins** |
 | | `contentPaddingLeft` | 5 | Left padding inside widget content area |
 | | `contentPaddingTop` | 5 | Top padding inside widget content area |
-| | `promptBarTopPadding` | 2 | Top padding inside prompt bar |
+| | `promptBarTopPadding` | 5 | Top padding inside prompt bar |
 | | `floatingStartX` | 100 | Default X position for new floating widgets |
 | | `floatingStartY` | 100 | Default Y position for new floating widgets |
 | **Drag Behavior** |
@@ -78,30 +92,44 @@ mdw.buildStyles()
 | | `sideBySideOffset` | 20 | Offset to trigger side-by-side docking |
 | | `verticalInsertZone` | 0.1 | Top/bottom fraction of row for vertical insert |
 | | `sideBySideZone` | 0.2 | Top/bottom fraction that disallows side-by-side |
-| **Colors: Backgrounds** |
-| | `sidebarBackground` | rgb(26,24,21) | Sidebar background color |
-| | `widgetBackground` | rgb(30,30,30) | Widget content background (CSS) |
-| | `widgetBackgroundRGB` | {30,30,30} | Widget content background (RGB table) |
-| | `widgetForegroundRGB` | {200,200,200} | Widget text color (RGB table) |
-| | `headerBackground` | rgb(38,38,38) | Header/title bar background |
-| | `menuBackground` | rgb(50,48,45) | Dropdown menu background |
-| **Colors: Accents** |
-| | `splitterColor` | rgb(57,53,49) | Splitter/border color |
-| | `splitterHoverColor` | rgb(106,91,58) | Splitter hover color |
-| | `dropIndicatorColor` | rgb(106,91,58) | Drop target indicator color |
-| | `resizeBorderColor` | rgb(57,53,49) | Floating widget resize handle color |
-| | `checkboxColor` | rgb(140,120,80) | Menu checkbox color |
-| **Colors: Text** |
-| | `headerTextColor` | 140,120,80 | Title/header text color (R,G,B) |
-| | `menuTextColor` | 230,221,202 | Menu item text color |
-| | `menuHighlightColor` | 196,169,106 | Menu item hover text color |
-| | `tabActiveTextColor` | 196,169,106 | Active tab text color |
-| | `tabInactiveTextColor` | 140,120,80 | Inactive tab text color |
-| **Colors: Tab Backgrounds** |
-| | `tabActiveBackground` | rgb(50,48,45) | Active tab background |
-| | `tabInactiveBackground` | rgb(38,38,38) | Inactive tab background |
+| **Theme** |
+| | `theme` | "gold" | Active color theme name |
+| **Colors** (RGB tuples in `mdw.config.colors`) |
+| | `colors.sidebar` | {26, 24, 21} | Sidebar background |
+| | `colors.widgetBackground` | {30, 30, 30} | Widget content background |
+| | `colors.widgetForeground` | {200, 200, 200} | Widget text color |
+| | `colors.headerBackground` | {38, 38, 38} | Header/title bar background |
+| | `colors.menuBackground` | {51, 51, 51} | Dropdown menu background |
+| | `colors.menuBorder` | {85, 85, 85} | Menu border color |
+| | `colors.controlBackground` | {40, 38, 35} | Font size menu +/- button background |
+| | `colors.controlBorder` | {70, 65, 58} | Font size menu +/- button border |
+| | `colors.controlHover` | {60, 56, 50} | Font size menu +/- button hover |
+| | `colors.splitter` | {57, 53, 49} | Splitter/border color |
+| | `colors.splitterHover` | {184, 134, 11} | Splitter hover color |
+| | `colors.accent` | {184, 134, 11} | Accent color (drop indicators, highlights) |
+| | `colors.accentDim` | {218, 165, 32} | Dimmed accent color |
+| | `colors.tabActive` | {58, 52, 38} | Active tab background |
+| | `colors.tabInactive` | {38, 38, 38} | Inactive tab background |
+| | `colors.headerText` | {184, 134, 11} | Title/header text color |
+| | `colors.menuText` | {250, 235, 215} | Menu item text color |
+| | `colors.menuHighlight` | {189, 183, 107} | Menu item hover text color |
+| | `colors.tabActiveText` | {189, 183, 107} | Active tab text color |
+| | `colors.tabInactiveText` | {184, 134, 11} | Inactive tab text color |
+| | `colors.dockHighlight` | {184, 134, 11} | Dock highlight when dragging (0.4 alpha) |
 | **Typography** |
 | | `fontFamily` | JetBrains Mono NL | Default font family |
-| | `fontSize` | 11 | Default font size |
-| **Menu Items** |
-| | `layoutMenuItems` | (table) | Items in the Layout dropdown menu |
+| | `contentFontSize` | 11 | Base font size for widget content |
+| | `mainFontSize` | 11 | Main Mudlet console font size |
+| | `promptFontAdjust` | 0 | Prompt bar offset from contentFontSize |
+| | `headerMenuFontSize` | 12 | Font size for header buttons and dropdown menus |
+| | `tabFontSize` | 11 | Font size for tab buttons |
+| | `widgetHeaderFontSize` | 12 | Font size for widget title bars |
+| **Title Bar Buttons** |
+| | `titleButtonSize` | 12 | Width/height of icon buttons (fill, lock) |
+| | `titleButtonPadding` | 5 | Padding from left edge for fill/lock buttons |
+| | `titleButtonGap` | 4 | Gap between fill and lock buttons |
+| | `closeButtonPadding` | 4 | Padding from right edge for close button |
+| **Buffering** |
+| | `maxEchoBuffer` | 50 | Maximum echo buffer lines for widget reflow |
+| **Sidebars Menu** |
+| | `sidebarsMenuItems` | (table) | Items in the Sidebars dropdown menu |

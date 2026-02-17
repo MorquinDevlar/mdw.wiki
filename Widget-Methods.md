@@ -19,6 +19,16 @@ widget:dock("left", 0)       -- Dock to specific row (0 = first)
 widget:undock()              -- Make floating at current position
 widget:undock(200, 300)      -- Make floating at specific position
 widget:isDocked()            -- Returns "left", "right", or nil
+
+-- Fill mode: expand to fill remaining dock column height
+widget:setFill(true)         -- Enable fill mode
+widget:setFill(false)        -- Disable fill mode
+widget:isFill()              -- Returns true/false
+
+-- Width lock: prevent column width changes during splitter resize
+widget:setWidthLocked(true)  -- Lock column width
+widget:setWidthLocked(false) -- Unlock column width
+widget:isWidthLocked()       -- Returns true/false
 ```
 
 ## Visibility Methods
@@ -43,6 +53,11 @@ widget:setTitleStyleSheet([[                    -- Custom title bar style
 widget:setContentStyleSheet([[                  -- Custom content area style
   background-color: rgb(20,20,30);
 ]])
+
+-- Per-widget font size offset from the global content font size
+widget:setFontAdjust(2)                         -- 2pt larger than global
+widget:setFontAdjust(-1)                        -- 1pt smaller than global
+widget:setFontAdjust(0)                         -- Reset to global size
 ```
 
 `setBackgroundColor()` sets the MiniConsole background color. `setContentStyleSheet()` sets the background label behind the console (visible in padding areas).
@@ -57,6 +72,13 @@ widget:raise()               -- Bring to front
 
 local x, y = widget:getPosition()
 local w, h = widget:getSize()
+```
+
+## Text Reflow
+
+```lua
+-- Replay buffered echo calls at the current width (called automatically on resize)
+widget:reflow()
 ```
 
 ## Special Content

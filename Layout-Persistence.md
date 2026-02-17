@@ -9,14 +9,25 @@ MDW automatically saves and restores widget layouts across profile reloads and p
 - Row order and side-by-side arrangements (including width ratios)
 - Visibility state
 - Active tab for tabbed widgets
+- Tab order for tabbed widgets
 - Dock widths
 - Sidebar and prompt bar visibility
+- Prompt bar height
+- Font sizes (content, main console, prompt offset, header)
+- Per-widget font adjustments
+- Fill state and width lock state
+- Active theme
 
 ## When It Saves
 
 Layout is saved automatically when:
-- The profile exits
-- The package is updated
+- The profile exits or the package is updated
+- A widget is docked, undocked, or has its visibility toggled
+- Dock edges, widget borders, or splitters are resized
+- The prompt bar is resized
+- Font sizes are changed
+- The theme is changed
+- Tabs are reordered
 
 ## Layout API
 

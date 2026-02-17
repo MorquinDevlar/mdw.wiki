@@ -34,6 +34,9 @@ local comm = mdw.TabbedWidget:new({
 | `rowPosition` | number | 0 | Position within a row for side-by-side placement |
 | `subRow` | number | 0 | Sub-row within a column for vertical sub-stacking |
 | `overflow` | string | `"wrap"` | Text overflow mode: `"wrap"`, `"ellipsis"`, or `"hidden"` (applies to all tabs) |
+| `fill` | boolean | false | Whether widget fills remaining dock column height |
+| `widthLocked` | boolean | false | Whether widget's column width is locked during resize |
+| `fontAdjust` | number | 0 | Font size offset from the global content font size |
 | `onClose` | function | nil | Callback when widget is hidden |
 | `onTabChange` | function | nil | Callback when tab is switched |
 
@@ -88,7 +91,13 @@ local tabIndex = comm:getTabIndex("Room")  -- Returns numeric index
 -- Get direct access to a tab's MiniConsole
 local console = comm:getTab("Global")
 console:echo("Direct console access\n")
+
+-- Reorder tabs programmatically (1-based indices)
+comm:reorderTab(3, 1)                      -- Move tab 3 to position 1
+local order = comm:getTabOrder()           -- Returns {"All", "Room", ...}
 ```
+
+Tabs can also be reordered by dragging them horizontally in the tab bar.
 
 ## Other Methods
 
@@ -101,8 +110,12 @@ comm:show()
 comm:hide()
 comm:setTitle("New Title")
 comm:setFont("Consolas", 12)  -- Sets font for all tabs
+comm:setFontAdjust(2)         -- Per-widget font size offset
 comm:setContentStyleSheet([[background-color: rgb(20,20,30);]])
 comm:resize(nil, 400)
+comm:setFill(true)            -- Fill remaining dock column height
+comm:setWidthLocked(true)     -- Lock column width
+comm:reflow()                 -- Replay buffered text at current width
 comm:destroy()
 ```
 
