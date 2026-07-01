@@ -19,17 +19,9 @@ widget:dock("left", 0)       -- Dock to specific row (0 = first)
 widget:undock()              -- Make floating at current position
 widget:undock(200, 300)      -- Make floating at specific position
 widget:isDocked()            -- Returns "left", "right", or nil
-
--- Fill mode: expand to fill remaining dock column height
-widget:setFill(true)         -- Enable fill mode
-widget:setFill(false)        -- Disable fill mode
-widget:isFill()              -- Returns true/false
-
--- Width lock: prevent column width changes during splitter resize
-widget:setWidthLocked(true)  -- Lock column width
-widget:setWidthLocked(false) -- Unlock column width
-widget:isWidthLocked()       -- Returns true/false
 ```
+
+Docking, position, and size methods operate on the widget's [group](Grouped-Widgets). When a widget is on its own (the usual case) that is just the widget itself; when it has been combined with others, these methods act on the whole group.
 
 ## Visibility Methods
 

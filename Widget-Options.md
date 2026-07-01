@@ -15,13 +15,14 @@
 | `rowPosition` | number | 0 | Position within a row for side-by-side placement |
 | `subRow` | number | 0 | Sub-row within a column for vertical sub-stacking |
 | `overflow` | string | `"wrap"` | Text overflow mode: `"wrap"`, `"ellipsis"`, or `"hidden"` |
-| `fill` | boolean | false | Whether widget fills remaining dock column height |
-| `widthLocked` | boolean | false | Whether widget's column width is locked during resize |
+| `fill` | boolean | false | Whether widget fills remaining dock column height (see note below) |
 | `fontAdjust` | number | 0 | Font size offset from the global content font size |
 | `onClose` | function | nil | Callback when widget is hidden |
 | `onClick` | function | nil | Callback when content area is clicked |
 
 **Note:** If a widget with the same name already exists, `Widget:new()` returns the existing widget instead of creating a duplicate. This allows scripts to be safely reloaded without errors.
+
+**Fill:** Fill is normally automatic - the bottom widget of each dock column stretches to fill the remaining height. The `fill` option seeds this state at creation; you rarely need to set it by hand.
 
 ## Overflow Modes
 

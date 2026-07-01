@@ -1,30 +1,50 @@
 # Drag and Drop
 
-Drag a widget by its title bar to reposition it. A short movement threshold (5 pixels by default) distinguishes clicks from drags, so clicking the title bar won't accidentally undock the widget.
+MDW widgets are moved, docked, grouped, and resized by dragging. A short movement threshold (5 pixels by default, `dragThreshold`) distinguishes clicks from drags, so a plain click never repositions anything.
 
-## Drop Zones
+## Moving a floating widget
 
-When dragging over a sidebar, visual indicators show where the widget will land:
+Drag a floating widget by its title bar to move it. The widget follows the cursor and stays floating - a title-bar drag never docks it. To dock a widget, drag its **tab** (see below).
 
-- **Horizontal indicator** (top/bottom of a row): the widget will be inserted as a new row above or below
-- **Vertical indicator** (left/right edge of a widget): the widget will be placed side-by-side in the same row
-- **Dock highlight**: the entire dock lights up when a widget is over the drop area
-- **No indicator**: dropping the widget will leave it floating
+## Docking and the tab drag
 
-The top and bottom ~10% of each row triggers vertical insertion. The middle area allows side-by-side placement when the widget is dragged past the edge of an existing widget.
+Every widget carries a tab (its title reads as a tab even when it is on its own). Dragging that tab is how you dock, undock, and combine widgets:
 
-## Side-by-Side Docking
+- Drag a tab over a **sidebar** to dock it there.
+- Drag a docked widget's tab away from the dock to tear it out and float it.
+- Drop a tab onto another widget to place it beside, above, below, or grouped with that widget.
 
-Widgets in the same dock can share a row. Drag a widget to the left or right edge of an existing widget to place them side-by-side. A vertical drop indicator shows where the widget will be inserted.
+While dragging over a sidebar, MDW shows where the widget will land:
 
-Once side-by-side, a splitter appears between the widgets. Drag it horizontally to adjust their relative widths. The width ratios are preserved in the saved layout.
+- **Dock highlight** - the target sidebar lights up (`dockHighlight` color) when the tab is over it.
+- **Drop preview block** - a grey block shows the exact slot the widget will take.
+- **End band** - when the tab is over a sidebar but not over any specific widget, a band at the top or bottom edge (`dropEndBandHeight`, 48px) previews docking at that end of the column.
 
-When resizing widget heights within a shared row, heights snap to match adjacent widgets when they are within 15 pixels (configurable via `snapThreshold`).
+Dropping somewhere that is not a dock zone leaves the widget floating.
 
-## Floating Widgets
+## Where a drop lands on a target widget
 
-Floating (undocked) widgets have resize handles on all four edges. Drag any edge to resize. Minimum dimensions are enforced (`minFloatingWidth`, `minWidgetHeight`).
+When you drop a tab onto an existing widget, the region of that widget you release over decides the result:
 
-## Docked Widget Resizing
+- **Tab bar** (the strip across the top): the two widgets are combined into a tabbed [group](Grouped-Widgets). A ghost tab shows where the new tab will slot in.
+- **Left or right edge**: the widget is placed **side-by-side** in the same row.
+- **Top or bottom edge**: the widget is inserted as a new row above or below.
+- **Bottom of a multi-column row**: the widget is stacked as a sub-column.
 
-Docked widgets have a bottom resize handle for adjusting height. When resizing in a shared row, heights snap to adjacent widgets within the `snapThreshold` distance. Dock edge splitters resize the entire sidebar width.
+## Side-by-side docking
+
+Widgets in the same dock can share a row. Drop a widget on the left or right edge of an existing widget to place them side-by-side; the new widget matches the target's height.
+
+Once side-by-side, a splitter appears between the widgets. Drag it horizontally to adjust their relative widths (down to `minWidgetWidth`, 50px). The width ratios are preserved in the saved layout.
+
+## Grouping widgets
+
+Dropping a tab onto another widget's tab bar combines the two into a single tabbed group that shares one dock slot. This is a distinct feature with its own page - see [Grouped Widgets](Grouped-Widgets) for grouping, ungrouping, and the `mdw.Stack` API.
+
+## Resizing
+
+**Docked widgets** have a bottom resize handle for adjusting height. When resizing within a shared row, heights snap to adjacent widgets and column edges when they are within `snapThreshold` (15px). The bottom widget in a dock column fills the remaining height automatically, so it has no manual bottom handle.
+
+**Dock edges** have splitters that resize the whole sidebar width, clamped between `minDockWidth` (150) and `maxDockWidth` (1000).
+
+**Floating widgets** have resize handles on all four edges and four corners. Drag an edge to resize one dimension or a corner to resize both. Minimum dimensions are enforced (`minFloatingWidth`, `minWidgetHeight`), and growth is capped so the widget stays inside the main window.

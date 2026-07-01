@@ -146,6 +146,6 @@ end
 
 1. **Always check if the widget exists** before using it, in case MDW hasn't loaded yet or the widget was destroyed
 2. **Use separate scripts** for widget creation and GMCP handlers to keep code organized
-3. **Use the `mdwReady` event** for widget creation to ensure MDW is fully initialized
+3. **Create widgets on load** with the `mdwReady` event or `mdw.registerWidgets()` so they are recreated on every reload (see [Getting Started](Getting-Started))
 4. **Use `widget:clear()` before redrawing** for vitals/stats that replace their entire content
 5. **Use `echoTo()`/`cechoTo()`/`dechoTo()`/`hechoTo()` for communication** to take advantage of the "all tab" feature
