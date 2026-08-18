@@ -1,14 +1,22 @@
 # Configuration
 
-The recommended way to change settings is `mdw.configure()`, which applies your values before the UI is built and re-applies live-changeable settings if MDW is already running (see [Getting Started](Getting-Started)):
+There are two ways to change settings, depending on when your code runs (see [Getting Started](Getting-Started)):
+
+**From your own script or package** (works regardless of script or install order), seed defaults into `mdw.gameConfig`. They are merged before the UI is built; the player's saved choices still win:
 
 ```lua
-mdw.configure({
-  leftDockWidth = 300,
-  theme = "emerald",
-  fontFamily = "JetBrains Mono NL",
-  contentFontSize = 11,
-})
+mdw = mdw or {}
+mdw.gameConfig = mdw.gameConfig or {}
+mdw.gameConfig.leftDockWidth = 300
+mdw.gameConfig.theme = "emerald"
+mdw.gameConfig.fontFamily = "JetBrains Mono NL"
+mdw.gameConfig.contentFontSize = 11
+```
+
+**At runtime** (from an `onReady` callback, an alias, or any code running while MDW is up), use `mdw.configure()` - it merges values into `mdw.config` and re-applies live-changeable settings immediately:
+
+```lua
+mdw.configure({ usePromptTrigger = false })
 ```
 
 You can also set `mdw.config` values directly. If you change colors after startup, call `mdw.buildStyles()` to rebuild the derived styles:

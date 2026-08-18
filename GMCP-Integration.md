@@ -4,13 +4,14 @@
 
 Route GMCP communication messages to appropriate tabs in a tabbed widget.
 
-**Step 1: Create the widget** (in a Script with `mdwReady` event handler)
+**Step 1: Create the widget** (registered via `mdw.onReady`, safe at any script position - see [Getting Started](Getting-Started))
 
 ```lua
 -- Script: CommWidgetSetup
--- Event: mdwReady
+mdw = mdw or {}
+mdw.onReady = mdw.onReady or {}
 
-function setupCommWidget()
+mdw.onReady["CommWidget"] = function()
   mdw.TabbedWidget:new({
     name = "Comm",
     title = "Communications",
@@ -20,6 +21,8 @@ function setupCommWidget()
     height = 300,
   })
 end
+
+if mdw.isSetUp and mdw.runReadyCallbacks then mdw.runReadyCallbacks("CommWidget") end
 ```
 
 **Step 2: Handle GMCP messages** (in a separate Script with `gmcp.Comm.Channel` event handler)
@@ -72,13 +75,14 @@ end
 
 Display character stats in a widget, updating whenever GMCP vitals are received.
 
-**Step 1: Create the widget** (in a Script with `mdwReady` event handler)
+**Step 1: Create the widget** (registered via `mdw.onReady`, safe at any script position)
 
 ```lua
 -- Script: VitalsWidgetSetup
--- Event: mdwReady
+mdw = mdw or {}
+mdw.onReady = mdw.onReady or {}
 
-function setupVitalsWidget()
+mdw.onReady["VitalsWidget"] = function()
   mdw.Widget:new({
     name = "Vitals",
     title = "Character Stats",
@@ -86,6 +90,8 @@ function setupVitalsWidget()
     height = 150,
   })
 end
+
+if mdw.isSetUp and mdw.runReadyCallbacks then mdw.runReadyCallbacks("VitalsWidget") end
 ```
 
 **Step 2: Handle GMCP vitals** (in a separate Script with `gmcp.Char.Vitals` event handler)
@@ -146,6 +152,6 @@ end
 
 1. **Always check if the widget exists** before using it, in case MDW hasn't loaded yet or the widget was destroyed
 2. **Use separate scripts** for widget creation and GMCP handlers to keep code organized
-3. **Create widgets on load** with the `mdwReady` event or `mdw.registerWidgets()` so they are recreated on every reload (see [Getting Started](Getting-Started))
+3. **Create widgets through the `mdw.onReady` registry** so they are recreated on every reload and package update, regardless of script order (see [Getting Started](Getting-Started))
 4. **Use `widget:clear()` before redrawing** for vitals/stats that replace their entire content
 5. **Use `echoTo()`/`cechoTo()`/`dechoTo()`/`hechoTo()` for communication** to take advantage of the "all tab" feature

@@ -27,13 +27,17 @@ Mudlet's prompt trigger only fires on the final (GA) line of a prompt, so by def
 - **`promptPattern`** (recommended, no GMCP needed): a Lua pattern matching the upper line(s) of your prompt. When set, MDW captures lines above the GA line only while they match the pattern, so another game's single-line prompt or a disabled extra line is never swallowed.
 
   ```lua
-  mdw.configure({ promptPattern = "^HP:" })
+  mdw = mdw or {}
+  mdw.gameConfig = mdw.gameConfig or {}
+  mdw.gameConfig.promptPattern = "^HP:"
   ```
 
 - **`promptLineCount`**: a blind fallback used only when `promptPattern` is nil. A value greater than 1 always grabs that many lines and can swallow a line above a shorter prompt, so prefer `promptPattern` unless your prompt is always exactly that many lines.
 
   ```lua
-  mdw.configure({ promptLineCount = 2 })
+  mdw = mdw or {}
+  mdw.gameConfig = mdw.gameConfig or {}
+  mdw.gameConfig.promptLineCount = 2
   ```
 
 ## Custom Prompt Trigger
@@ -41,7 +45,9 @@ Mudlet's prompt trigger only fires on the final (GA) line of a prompt, so by def
 If the default trigger doesn't suit your MUD, drive the prompt bar yourself. Disable MDW's built-in trigger with `usePromptTrigger`:
 
 ```lua
-mdw.configure({ usePromptTrigger = false })
+mdw = mdw or {}
+mdw.gameConfig = mdw.gameConfig or {}
+mdw.gameConfig.usePromptTrigger = false
 ```
 
 Then either:
