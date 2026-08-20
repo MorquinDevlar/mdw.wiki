@@ -73,6 +73,8 @@ local w, h = widget:getSize()
 widget:reflow()
 ```
 
+During a live drag the automatic reflow is deferred to the release, because replaying echo buffers per mouse move stutters. A widget that renders from its own state (clear and repaint from the latest data) can bind its renderer as its instance `reflow` and pass `liveReflow = true` to the constructor to repaint on every move instead - see [Widget Options](Widget-Options).
+
 ## Special Content
 
 ```lua

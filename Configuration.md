@@ -19,19 +19,20 @@ mdw.gameConfig.contentFontSize = 11
 mdw.configure({ usePromptTrigger = false })
 ```
 
-You can also set `mdw.config` values directly. If you change colors after startup, call `mdw.buildStyles()` to rebuild the derived styles:
+You can also set `mdw.config` values directly. If you change colors after startup, call `mdw.buildStyles()` to rebuild the derived styles and `mdw.applyThemeStyles()` to restyle the live UI:
 
 ```lua
 mdw.config.colors.sidebar = { 26, 24, 21 }
 mdw.config.colors.headerText = { 184, 134, 11 }
 mdw.buildStyles()
+mdw.applyThemeStyles()
 ```
 
 ## Color System
 
 Colors are defined as RGB tuples in `mdw.config.colors`. CSS and decho values are derived automatically by `mdw.buildStyles()`. When customizing colors, modify the tuples rather than the derived CSS strings.
 
-Themes override specific color keys from `mdw.config.colors`. The default "gold" theme uses the base colors as-is. Changing `mdw.config.theme` and calling `mdw.buildStyles()` applies a different theme.
+Themes override specific color keys from `mdw.config.colors`. The default "gold" theme uses the base colors as-is. Switch themes from a script with `mdw.setTheme(name)` (it rebuilds and re-applies the styles and saves the choice); `mdw.getThemeNames()` lists them.
 
 Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **ruby**, **slate**, **violet**, **copper**.
 
@@ -39,6 +40,8 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 
 | Category | Option | Default | Description |
 |----------|--------|---------|-------------|
+| **Branding** |
+| | `uiName` | "MDW" | Display name for the whole UI, used verbatim in user-facing chrome (the admin menu's "Uninstall <uiName>" entry, the ready message). Game packages brand it via `mdw.gameConfig.uiName` - see [Getting Started](Getting-Started) |
 | **Dock Dimensions** |
 | | `leftDockWidth` | 250 | Initial width of left sidebar |
 | | `rightDockWidth` | 250 | Initial width of right sidebar |
@@ -51,7 +54,7 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `minWidgetWidth` | 50 | Minimum width for side-by-side widgets |
 | | `minFloatingWidth` | 100 | Minimum width for floating widgets |
 | **Splitters and Borders** |
-| | `dockGap` | 5 | Gap between sidebars/bottom bar and main window (px) |
+| | `dockGap` | 5 | Gap between sidebars/bottom bar and main window (px); also the extra grab width of the dock and prompt splitters, whose labels extend through it |
 | | `dockSplitterWidth` | 4 | Width of dock edge splitters (resize handles) |
 | | `separatorHeight` | 2 | Height of horizontal separators (header/prompt) |
 | | `dropIndicatorHeight` | 2 | Height of drop target indicators |
@@ -64,11 +67,23 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | **Header and Prompt Bar** |
 | | `headerHeight` | 30 | Height of top header bar |
 | | `promptBarHeight` | 30 | Height of bottom prompt bar |
+| | `barHeight` | 24 | Default height for chrome bars (`mdw.createBar`) - see [Getting Started](Getting-Started) |
 | | `minPromptBarHeight` | 25 | Minimum prompt bar height when resizing |
 | | `minMainHeight` | 100 | Minimum main-console height preserved when resizing the prompt bar |
 | | `promptPattern` | nil | Lua pattern matching the upper line(s) of a multi-line prompt (see [Prompt Bar](Prompt-Bar)) |
 | | `promptLineCount` | 1 | Blind fallback line count captured when `promptPattern` is nil |
 | | `usePromptTrigger` | true | Enable MDW's built-in prompt-capture trigger; set false to drive the prompt bar yourself |
+| | `promptGaugeHeight` | 16 | Height of each prompt-bar gauge (px) - see [Prompt Bar](Prompt-Bar) |
+| | `promptGaugeGap` | 6 | Horizontal gap between prompt-bar gauges (px) |
+| | `promptGaugeRowGap` | 2 | Gap between the gauge row and the prompt text (px) |
+| | `promptGaugeMaxWidth` | 300 | Cap on a single prompt-bar gauge's width (px) |
+| **Widget Rows** (see [Widget Rows](Widget-Rows)) |
+| | `rowGaugeHeight` | 16 | Default height of a gauge row (px) |
+| | `rowTextHeight` | 18 | Default height of a text row (px) |
+| | `rowGap` | 3 | Vertical gap between rows (px) |
+| | `rowRightWidth` | 64 | Slice a gauge row's `rightText` carves off (px) |
+| | `menuButtonSize` | 20 | Size of the settings (vertical-ellipsis) buttons (px) |
+| | `menuButtonFontSize` | 14 | Glyph size of those buttons (pt) |
 | **Tabs** |
 | | `tabBarHeight` | 22 | Height of tab button bar |
 | | `tabPadding` | 5 | Horizontal padding inside tab buttons |
@@ -81,6 +96,11 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `headerButtonPadding` | 12 | Right-side padding for header menu buttons |
 | | `menuWidth` | 150 | Width of the Sidebars and Widgets dropdown menus |
 | | `menuOverlap` | 4 | Overlap between menu and header button border |
+| | `contextMenuTitleMax` | 40 | Longest context-menu title before "..." truncation (chars) - see [Context Menus](Context-Menus) |
+| | `contextMenuItemHeight` | 22 | Height of context-menu rows |
+| | `contextMenuPadding` | 5 | Vertical padding inside the context menu (also the divider advance) |
+| | `contextMenuPaddingLeft` | 8 | Left padding for context-menu rows (px) |
+| | `contextMenuMinWidth` | 90 | Narrowest the context menu shrinks to (px) |
 | | `layoutMenuWidth` | 250 | Width of the Font Size dropdown menu |
 | | `themeMenuWidth` | 120 | Width of the Theme dropdown menu |
 | | `layoutMenuLabelWidth` | 128 | Width of row labels in the Font Size menu |
@@ -91,6 +111,7 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `uninstallConfirmWindow` | 4 | Seconds the "click again to confirm" uninstall stays armed |
 | **Margins** |
 | | `widgetMargin` | 2 | Margin around widgets in docks |
+| | `dockEdgePadding` | 3 | Extra padding on each dock's window-facing edge (px), so widgets don't sit flush against the window edge |
 | | `contentPaddingLeft` | 5 | Left padding inside widget content area |
 | | `contentPaddingTop` | 5 | Top padding inside widget content area |
 | | `promptBarTopPadding` | 5 | Top padding inside prompt bar |
@@ -138,14 +159,15 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `minFontSize` | 8 | Smallest selectable font size |
 | | `maxFontSize` | 20 | Largest selectable base font size |
 | | `maxEffectiveFontSize` | 30 | Upper clamp for derived sizes (base + per-widget adjust) |
-| | `monoCharRatio` | 0.65 | Estimated monospace glyph width as a fraction of the font's pixel size |
+| | `monoCharRatio` | 0.65 | Fallback glyph-width ratio, used only when `calcFontSize` cannot measure the font (the measured advance is preferred) |
+| | `lineHeightRatio` | 1.4 | Fallback line-box height as a multiple of the point size (same rule) |
 | **Title Bar Buttons** |
 | | `titleButtonSize` | 12 | Width/height of icon buttons |
 | | `titleButtonPadding` | 5 | Padding from left edge for title buttons |
 | | `titleButtonGap` | 4 | Gap between title buttons |
 | | `closeButtonPadding` | 4 | Padding from right edge for close button |
 | **Buffering** |
-| | `maxEchoBuffer` | 50 | Maximum echo buffer lines for widget reflow |
+| | `maxEchoBuffer` | 200 | Echo calls remembered per console so a resize can replay them at the new wrap width; caps how much history survives a resize |
 | **Sidebars Menu** |
 | | `sidebarsMenuItems` | (table) | Items in the Sidebars dropdown menu |
 

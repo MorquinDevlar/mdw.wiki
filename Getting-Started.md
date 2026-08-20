@@ -68,6 +68,19 @@ mdw.configure({ usePromptTrigger = false })
 
 `mdw.configure()` accepts any [configuration](Configuration) key and returns `mdw` so calls can be chained. Note it is an MDW function, so unlike the seeds above it only exists once MDW has loaded - that is why load-time defaults belong in `mdw.gameConfig`.
 
+## Persisted game settings
+
+`mdw.gameSettings` is a free-form table saved into MDW's layout file and restored before your `onReady` runs. Namespace it by package name, mutate at will, and call `mdw.saveLayout()` to persist - the natural home for the player's own toggles (see [Context Menus](Context-Menus) for the settings-menu pattern):
+
+```lua
+mdw.onReady["MyGame"] = function()
+  mdw.gameSettings["MyGame"] = mdw.gameSettings["MyGame"] or { showBalance = true }
+  -- ...
+end
+```
+
+Like `onReady`, the table survives teardown and script re-runs, so live toggles are never lost to a rebuild, and `mdw.resetLayout()` keeps it unless told otherwise ([Scripted Control](Scripted-Control)).
+
 ## Disabling the example widgets
 
 The bundled example widgets are only there to demonstrate features. To turn them off without editing the package (so the change survives a re-download), seed the flag from your own script:
@@ -98,10 +111,81 @@ local w = mdw.Widget.get("Vitals")
 if w then w:cecho("<green>HP restored\n") end
 ```
 
+## Custom elements beyond widgets
+
+Everything you create through MDW's APIs - widgets, gauges, rows, menus - is cleaned up by MDW automatically at every teardown. If your package needs something MDW has no class for (an extra label, its own console), create it with raw Geyser **inside your `onReady` function** and hand it to MDW's element registry:
+
+```lua
+mdw.onReady["MyGame"] = function()
+  local badge = mdw.trackElement(Geyser.Label:new({
+    name = "MyGame_Badge", x = 10, y = 10, width = 60, height = 20,
+  }))
+end
+```
+
+Tracked elements are destroyed at every teardown, and because `onReady` re-runs at every setup, your element rebuilds correctly through MDW updates - the widget lifecycle, for anything you make. Event handlers get the same treatment through `mdw.registerHandler(event, name, fn)`. Two caveats: on Mudlet 4.19 and older consoles cannot be deleted (only hidden), so a rebuilt same-named console still holds its old content - clear yours at creation if that would be stale (harmless on 4.20+, where MDW deletes them for real); and creation must happen in `onReady`, never at script-load time.
+
+For runtime state MDW cannot see at all - `tempTimer`s, `tempTrigger`s, references into UI that is about to go away - register a named teardown hook, the mirror image of `onReady`:
+
+```lua
+mdw = mdw or {}
+mdw.onTeardown = mdw.onTeardown or {}
+mdw.onTeardown["MyGame"] = function()
+  if myTicker then killTimer(myTicker) myTicker = nil end
+end
+```
+
+It runs at the start of every teardown (package updates and rebuilds included), while the UI still exists. Without it, anything your `onReady` starts on every setup and never stops would duplicate across each rebuild. Like `onReady`, the registry uses named keys (re-runs replace, never duplicate), survives teardown, and isolates errors per callback.
+
+## Branding and one-button uninstall
+
+Two more seeds turn MDW's chrome into *your game's* UI:
+
+```lua
+mdw = mdw or {}
+mdw.gameConfig = mdw.gameConfig or {}
+mdw.gameConfig.uiName = "WillowdaleUI"      -- admin menu: "Uninstall WillowdaleUI"
+
+mdw.gamePackages = mdw.gamePackages or {}
+mdw.gamePackages["WillowdaleMUDUI"] = true  -- your mfile "package" name
+```
+
+`uiName` is used verbatim wherever MDW names the whole UI (the admin menu's uninstall entry, the ready message). `mdw.gamePackages` registers your package for co-removal: the admin menu's full uninstall removes every registered package first - your own `sysUninstallPackage` handler runs while MDW's APIs are still alive - and then MDW itself, so the player's one button takes down the entire UI. It is a set keyed by package name, so re-running scripts cannot duplicate an entry.
+
+Registration also works in the other direction. Everything created while your `onReady` callback runs - widgets, groups, chrome bars, adopted elements, handlers, the prompt-bar declarations - is stamped with your registration key. If your package alone is uninstalled while MDW stays, MDW reaps exactly your creations automatically (`mdw.cleanupGame(owner)` is also directly callable). When your `onReady` key differs from your package name, register the mapping as the set value: `mdw.gamePackages["MyPkg"] = "MyOnReadyKey"`. Only creations made inside `onReady` carry the stamp - anything you build lazily (from a GMCP handler, say) remains yours to remove. A package *update* survives the reap: your reinstalled scripts re-seed the registrations and the late-join line rebuilds your UI.
+
+Well-behaved packages still clean up in their own `sysUninstallPackage` handler too (destroy widgets, withdraw `mdw.setPromptGauges(nil)` / `mdw.setPromptBarMenu(nil)`, remove the `mdw.onReady` / `mdw.onTeardown` / `mdw.gamePackages` entries) - the automatic reap is guarded and idempotent, so doing both is safe, and your own handler also covers older MDW versions.
+
+## Chrome bars
+
+For fixed strips that are chrome rather than widgets - a status line, a second prompt-style bar - `mdw.createBar` places a full-span bar between the docks: `edge = "top"` bars stack downward below the header, `edge = "bottom"` bars stack upward above the prompt bar. MDW owns geometry (border reservation, window resize, sidebar interplay, theme restyle, teardown); you own the content. Create from `onReady`, like widgets:
+
+```lua
+mdw.onReady["MyGame"] = function()
+  local bar = mdw.createBar({
+    name = "MyStatus",
+    edge = "top",
+    console = true,          -- a MiniConsole to render into
+    -- height = 24,          -- default mdw.config.barHeight
+    -- css = "...",          -- custom background; omit for the theme's
+  })
+  bar.console:cecho("<green>Ready")
+end
+```
+
+`mdw.removeBar(name)` destroys a bar; `mdw.setBarVisible(name, false)` hides it and returns its strip to the main console. Going through MDW here is not optional politeness: Mudlet's `setBorder*` is global state that MDW re-applies on every reconnect, so border space reserved behind its back would be clobbered.
+
+## Version exposure
+
+Expose your package's version as a plain field assigned at script-load time, matching your mfile: `mygame.version = "1.2.0"`. MDW does this (`mdw.version`), and any script can then read another package's version at runtime with a guarded lookup (`mdw and mdw.version`) - never at load time, where the other package may not have loaded yet.
+
 ## Where to go next
 
 - [Widget Options](Widget-Options) and [Widget Methods](Widget-Methods) for the widget API
 - [Tabbed Widgets](Tabbed-Widgets) for multi-channel widgets
 - [Grouped Widgets](Grouped-Widgets) for combining widgets into tabbed groups
 - [GMCP Integration](GMCP-Integration) for driving widgets from game data
+- [Prompt Bar](Prompt-Bar) for the gauge row and settings button a game package can declare
+- [Widget Rows](Widget-Rows) and [Context Menus](Context-Menus) for gauge/text rows inside widgets and click-to-act menus
+- [Scripted Control](Scripted-Control) for driving the layout from commands and hotkeys
 - [Configuration](Configuration) for the full list of options

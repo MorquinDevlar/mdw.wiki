@@ -45,6 +45,6 @@ Dropping a tab onto another widget's tab bar combines the two into a single tabb
 
 **Docked widgets** have a bottom resize handle for adjusting height. When resizing within a shared row, heights snap to adjacent widgets and column edges when they are within `snapThreshold` (15px). The bottom widget in a dock column fills the remaining height automatically, so it has no manual bottom handle.
 
-**Dock edges** have splitters that resize the whole sidebar width, clamped between `minDockWidth` (150) and `maxDockWidth` (1000).
+**Dock edges** have splitters that resize the whole sidebar width, clamped between `minDockWidth` (150) and `maxDockWidth` (1000). Their grab area extends `dockGap` pixels into the gap beside the main display, so the thin line is easy to catch; the prompt bar's separator works the same way.
 
 **Floating widgets** have resize handles on all four edges and four corners. Drag an edge to resize one dimension or a corner to resize both. Minimum dimensions are enforced (`minFloatingWidth`, `minWidgetHeight`), and growth is capped so the widget stays inside the main window.

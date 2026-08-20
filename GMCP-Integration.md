@@ -155,3 +155,4 @@ end
 3. **Create widgets through the `mdw.onReady` registry** so they are recreated on every reload and package update, regardless of script order (see [Getting Started](Getting-Started))
 4. **Use `widget:clear()` before redrawing** for vitals/stats that replace their entire content
 5. **Use `echoTo()`/`cechoTo()`/`dechoTo()`/`hechoTo()` for communication** to take advantage of the "all tab" feature
+6. **Prefer real gauges for vitals**: declare a gauge row in the prompt bar (`mdw.setPromptGauges`, see [Prompt Bar](Prompt-Bar)) or gauge and text rows at the top of a widget (`mdw.setWidgetRows`, see [Widget Rows](Widget-Rows)) instead of drawing bars from text

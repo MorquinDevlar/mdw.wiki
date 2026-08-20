@@ -18,6 +18,7 @@ MDW automatically saves and restores widget layouts across profile reloads and p
 - Fill state
 - Active theme
 - Your original main-console font size (so a full uninstall can restore it)
+- Game package settings (`mdw.gameSettings`, stored under the `game` key and restored before `onReady` callbacks run - see [Getting Started](Getting-Started))
 
 ## When It Saves
 
@@ -30,15 +31,20 @@ Layout is saved automatically when:
 - Font sizes are changed
 - The theme is changed
 - Tabs are reordered
+- A scripted placement, size, or visibility change is made ([Scripted Control](Scripted-Control))
+- Your package calls `mdw.saveLayout()` after changing `mdw.gameSettings`
 
 ## Layout API
 
 ```lua
-mdw.saveLayout()     -- Manually save current layout
-mdw.loadLayout()     -- Manually load saved layout (usually automatic)
-mdw.clearLayout()    -- Delete saved layout, reset to defaults
-mdw.showLayout()     -- Print saved layout details to main window
-mdw.showWidgets()    -- Print current widget state to main window
+mdw.saveLayout()       -- Manually save current layout
+mdw.loadLayout()       -- Manually load saved layout (usually automatic)
+mdw.clearLayout()      -- Delete the saved layout file; defaults apply on the next profile load
+mdw.resetLayout(opts)  -- Delete it AND rebuild the UI from the factory defaults right now
+                       -- (opts.keepGameSettings, default true, preserves mdw.gameSettings)
+mdw.describeLayout()   -- The current layout as plain data (see Scripted Control)
+mdw.showLayout()       -- Print saved layout details to main window
+mdw.showWidgets()      -- Print current widget state to main window
 ```
 
 The layout file is stored at: `getMudletHomeDir() .. "/mdw_layout.lua"`

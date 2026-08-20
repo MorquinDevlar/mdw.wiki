@@ -17,6 +17,7 @@
 | `overflow` | string | `"wrap"` | Text overflow mode: `"wrap"`, `"ellipsis"`, or `"hidden"` |
 | `fill` | boolean | false | Whether widget fills remaining dock column height (see note below) |
 | `fontAdjust` | number | 0 | Font size offset from the global content font size |
+| `liveReflow` | boolean | false | Re-run `reflow()` on every move of a live drag. Only for widgets whose reflow is a cheap repaint-from-state (a renderer bound as the instance `reflow`); echo-buffer replay is too heavy per move |
 | `onClose` | function | nil | Callback when widget is hidden |
 | `onClick` | function | nil | Callback when content area is clicked |
 
@@ -54,7 +55,7 @@ local log = mdw.Widget:new({
 })
 ```
 
-Ellipsis mode works with all echo methods (`echo`, `cecho`, `decho`, `hecho`), preserving color codes up to the truncation point. Both "wrap" and "ellipsis" modes buffer recent lines (up to 50) so text can be reflowed when the widget is resized.
+Ellipsis mode works with all echo methods (`echo`, `cecho`, `decho`, `hecho`), preserving color codes up to the truncation point. Both "wrap" and "ellipsis" modes buffer recent echo calls (`maxEchoBuffer`, 200 by default) so text can be reflowed when the widget is resized.
 
 ## Callbacks
 
