@@ -4,7 +4,7 @@ MDW is a Mudlet package. Once installed, it builds its sidebar UI automatically 
 
 ## Installing
 
-Install the `.mpackage` through Mudlet's package manager (Toolbox -> Package Manager -> Install). MDW sets up its UI on install and again every time the profile loads. Example widgets appear in the left and right sidebars by default.
+Install the `.mpackage` through Mudlet's package manager (Toolbox -> Package Manager -> Install). MDW sets up its UI on install and again every time the profile loads. Example widgets appear in the left and right sidebars by default. A game package built on MDW can install it for the player instead - see [Bootstrapping MDW from your game package](#bootstrapping-mdw-from-your-game-package).
 
 ## The integration contract
 
@@ -178,6 +178,73 @@ end
 ## Version exposure
 
 Expose your package's version as a plain field assigned at script-load time, matching your mfile: `mygame.version = "1.2.0"`. MDW does this (`mdw.version`), and any script can then read another package's version at runtime with a guarded lookup (`mdw and mdw.version`) - never at load time, where the other package may not have loaded yet.
+
+## Bootstrapping MDW from your game package
+
+A game package can install MDW for the player instead of asking them to install two packages - most UI authors cannot have the game server push a second package for them. The rule that makes this safe: **MDW never updates itself.** A framework swap is only safe when the thing built on it says so, so your package pins the exact MDW release it was tested against and is the only thing that ever moves that pin. Releases are tagged `vX.Y.Z` and always carry the asset `MDW.mpackage`, so `https://github.com/MorquinDevlar/mdw/releases/download/vX.Y.Z/MDW.mpackage` is a stable URL - that is the contract. Raise the pin and your minimum together when you adopt a newer MDW API; never pin "latest".
+
+```lua
+-- Bootstrap MDW: install the release this package was tested against when
+-- MDW is missing or older than the minimum. Never downgrades a newer MDW.
+mygame = mygame or {}
+mygame.packageName = "MyGameUI"   -- must match your mfile "package"
+mygame.mdwMinVersion = "0.4.0"
+mygame.mdwUrl = "https://github.com/MorquinDevlar/mdw/releases/download/v0.4.0/MDW.mpackage"
+
+local function versionAtLeast(have, want)
+  if type(have) ~= "string" then return false end
+  local h, w = {}, {}
+  for n in have:gmatch("%d+") do h[#h + 1] = tonumber(n) end
+  for n in want:gmatch("%d+") do w[#w + 1] = tonumber(n) end
+  for i = 1, math.max(#h, #w) do
+    local a, b = h[i] or 0, w[i] or 0
+    if a ~= b then return a > b end
+  end
+  return true
+end
+
+function mygame.ensureMdw()
+  if versionAtLeast(mdw and mdw.version, mygame.mdwMinVersion) then return true end
+  if mygame._mdwDownload then return false end   -- one attempt per session
+  local file = getMudletHomeDir() .. "/MDW.mpackage"
+  mygame._mdwDownload = file
+  cecho(string.format("\n<yellow>[%s]<reset> Fetching MDW %s...\n",
+    mygame.packageName, mygame.mdwMinVersion))
+  downloadFile(file, mygame.mdwUrl)
+  return false
+end
+
+-- Swap only once the file is on disk, so a failed download leaves the old
+-- MDW (and your UI) running. MDW saves its layout on uninstall and rebuilds
+-- your UI from your onReady registration when the new version installs.
+registerNamedEventHandler(mygame.packageName, "mdwDownloadDone", "sysDownloadDone",
+  function(_, path)
+    if path ~= mygame._mdwDownload then return end
+    if table.contains(getPackages(), "MDW") then uninstallPackage("MDW") end
+    installPackage(path)
+    os.remove(path)
+  end)
+registerNamedEventHandler(mygame.packageName, "mdwDownloadError", "sysDownloadError",
+  function(_, err, path)
+    if path ~= mygame._mdwDownload then return end
+    mygame._mdwDownload = nil
+    cecho(string.format("\n<red>[%s]<reset> Could not download MDW (%s) - install it by hand: %s\n",
+      mygame.packageName, tostring(err), mygame.mdwUrl))
+  end)
+
+-- Run when this package installs (one tick later: never re-enter Mudlet's
+-- installer from inside its own event) and on every profile load (MDW may
+-- have been removed by hand, or this package's update raised the minimum).
+-- Never call ensureMdw at script-load time: MDW may not have loaded yet.
+registerNamedEventHandler(mygame.packageName, "mdwBootstrapInstall", "sysInstallPackage",
+  function(_, name)
+    if name == mygame.packageName then tempTimer(0, mygame.ensureMdw) end
+  end)
+registerNamedEventHandler(mygame.packageName, "mdwBootstrapLoad", "sysLoadEvent",
+  function() mygame.ensureMdw() end)
+```
+
+This composes with the rest of the contract rather than replacing it. Your seeds (`mdw.onReady`, `mdw.gameConfig`, `mdw.gamePackages`) are already in place when MDW's install runs `setup`, so MDW builds your UI by itself - there is nothing to "activate" afterwards. A player who already has a newer MDW than your minimum is left alone. A player with an older one keeps a working UI until the new file is on disk, and MDW's own uninstall/install path preserves the layout across the swap. Keep the `mdw.version` gate in your `onReady` callback as the fallback for a bootstrap that could not complete (no network, a Mudlet older than 4.14), and have it say that MDW is being fetched rather than asking the player to update it by hand. Updating your own package stays your package's business (see [Branding and one-button uninstall](#branding-and-one-button-uninstall) for the reaper); the bootstrap only acts again when a new release of yours raises the minimum.
 
 ## Where to go next
 

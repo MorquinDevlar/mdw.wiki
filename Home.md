@@ -4,7 +4,7 @@ MDW gives your [Mudlet](https://www.mudlet.org/) profile a custom sidebar UI. Cr
 
 ## Documentation
 
-- **[Getting Started](Getting-Started)** - Installing, the integration contract for your own scripts and game packages, configuring MDW, branding, chrome bars
+- **[Getting Started](Getting-Started)** - Installing, the integration contract for your own scripts and game packages, configuring MDW, branding, chrome bars, bootstrapping MDW from a game package
 - **[Widget Options](Widget-Options)** - Constructor options, overflow modes, and callbacks
 - **[Widget Methods](Widget-Methods)** - Display, docking, visibility, appearance, size/position, and class methods
 - **[Tabbed Widgets](Tabbed-Widgets)** - Creating tabbed widgets, tab management, and the "All" tab feature
