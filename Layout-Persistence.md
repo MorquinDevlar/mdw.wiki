@@ -14,10 +14,11 @@ MDW automatically saves and restores widget layouts across profile reloads and p
 - Sidebar and prompt bar visibility
 - Prompt bar height
 - Font sizes (content, main console, prompt offset, header, menu, and tab)
+- The font family (the one you chose, not a fallback MDW substituted for a session)
 - Per-widget font adjustments
 - Fill state
 - Active theme
-- Your original main-console font size (so a full uninstall can restore it)
+- Your original main-console font size, and its family when `applyMainFont` is on (so a full uninstall can restore them)
 - Game package settings (`mdw.gameSettings`, stored under the `game` key and restored before `onReady` callbacks run - see [Getting Started](Getting-Started))
 
 ## When It Saves
@@ -28,7 +29,7 @@ Layout is saved automatically when:
 - Widgets are grouped, ungrouped, or a group's tab is switched
 - Dock edges, widget borders, or splitters are resized
 - The prompt bar is resized
-- Font sizes are changed
+- Font sizes or the font family are changed
 - The theme is changed
 - Tabs are reordered
 - A scripted placement, size, or visibility change is made ([Scripted Control](Scripted-Control))

@@ -36,6 +36,8 @@ One deliberate divergence from the mouse: the **Widgets** menu reveals a hidden 
 | `mdw.setDockWidth(side, px)` | Dock width by value, clamped like the splitter drag (`minDockWidth`..`maxDockWidth`); returns the applied width as the third value |
 | `mdw.setWidgetHeight(name, px)` | Height of the widget's dock occupant (its group), clamped like the drag handle; `"fill"` when the occupant is the auto-filled bottom of a column |
 | `mdw.setMainFontSize(size)`, `mdw.setMenuFontSize(size)`, `mdw.setWidgetHeaderFontSize(size)`, `mdw.setPromptFontSize(size)`, `mdw.setWidgetFontSize(name, size)` | Absolute font sizes (the prompt and per-widget sizes are stored as offsets from the content size, so they follow a later content-size change). Each clamps, applies, saves, and returns the applied size |
+| `mdw.setFontFamily(name)` | The font family every MDW surface renders in (widget consoles, tab bars, the prompt bar, chrome bars, menus). Validated against the fonts Mudlet has loaded: a name it does not know is refused with `"invalid"` (detail = the name) rather than applied, because Qt would substitute silently while MDW's column arithmetic kept measuring the requested font. Applies in place and is persisted in the layout. No menu offers this - Mudlet cannot tell a monospace family from a proportional one, and MDW's layout math is meaningless in the latter, so a game package exposes it in its own command |
+| `mdw.getFontFamily()` | `preferred, effective` - the same name twice, unless the preferred font is not loaded and MDW is rendering in the fallback for this session |
 | `mdw.getFontSizes()` | `{ main, menu, header, prompt, widgets = { [name] = effectiveSize } }` |
 
 The Font Size menu's `+`/`-` rows are thin wrappers over these setters; a setter never opens a menu.
@@ -52,7 +54,7 @@ The Font Size menu's `+`/`-` rows are thin wrappers over these setters; a setter
 | Function | Does |
 |----------|------|
 | `mdw.describeLayout()` | The layout as plain data: `{ sidebars = { left/right = { visible, width } }, promptBar = { visible, height }, theme, fonts, docks = { left/right = { rows = { { occupants } } } }, floating = { occupant... }, hidden = { { name, title, reason } } }`. An occupant is `{ group, members = { { name, title } }, active, height, fill, visible, docked }`; side-by-side columns are flattened into the row's occupant list in column order. `reason` is `closed`, `group_hidden`, or `sidebar_hidden` |
-| `mdw.resetLayout(opts)` | Delete the saved layout, restore the factory value of every persisted key (`mdw.layoutDefaults`), and rebuild the UI now. `opts.keepGameSettings` (default `true`) preserves `mdw.gameSettings`; `originalMainFontSize` always survives, since it is the uninstall restore value |
+| `mdw.resetLayout(opts)` | Delete the saved layout, restore the factory value of every persisted key (`mdw.layoutDefaults`), and rebuild the UI now. `opts.keepGameSettings` (default `true`) preserves `mdw.gameSettings`; `originalMainFontSize` and `originalMainFont` always survive, since they are the uninstall restore values |
 
 ## Example
 

@@ -9,7 +9,7 @@ mdw = mdw or {}
 mdw.gameConfig = mdw.gameConfig or {}
 mdw.gameConfig.leftDockWidth = 300
 mdw.gameConfig.theme = "emerald"
-mdw.gameConfig.fontFamily = "JetBrains Mono NL"
+mdw.gameConfig.fontFamily = "Fira Code"
 mdw.gameConfig.contentFontSize = 11
 ```
 
@@ -149,7 +149,8 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `colors.tabInactiveText` | {184, 134, 11} | Inactive tab text color |
 | | `colors.dockHighlight` | {184, 134, 11} | Dock highlight when dragging (0.4 alpha) |
 | **Typography** |
-| | `fontFamily` | JetBrains Mono NL | Default font family |
+| | `fontFamily` | Bitstream Vera Sans Mono | Default font family (Mudlet's bundled monospace); a game package seeds its own and ships the file |
+| | `applyMainFont` | false | Opt-in: also render the MAIN Mudlet console in `fontFamily`. The player's own family is captured the first time MDW applies one and restored on a full uninstall |
 | | `contentFontSize` | 11 | Base font size for widget content |
 | | `mainFontSize` | 11 | Main Mudlet console font size |
 | | `promptFontAdjust` | 0 | Prompt bar offset from contentFontSize |
@@ -170,6 +171,14 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `maxEchoBuffer` | 200 | Echo calls remembered per console so a resize can replay them at the new wrap width; caps how much history survives a resize |
 | **Sidebars Menu** |
 | | `sidebarsMenuItems` | (table) | Items in the Sidebars dropdown menu |
+
+The default `fontFamily` is Mudlet's bundled monospace, so a plain install
+always has it. MDW ships no font of its own: a package seeding its own face
+must also ship the `.ttf`/`.otf`. If the named font is not loaded (or unloads
+while the package shipping it updates itself), MDW renders in Bitstream Vera
+Sans Mono for that session without overwriting the saved preference, and picks
+the font back up once it is available again. `mdw.setFontFamily(name)` changes
+it at runtime - see [Scripted Control](Scripted-Control).
 
 ## Example Widgets
 
