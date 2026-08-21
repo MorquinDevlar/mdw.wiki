@@ -9,7 +9,7 @@ mdw = mdw or {}
 mdw.gameConfig = mdw.gameConfig or {}
 mdw.gameConfig.leftDockWidth = 300
 mdw.gameConfig.theme = "emerald"
-mdw.gameConfig.fontFamily = "Fira Code"
+mdw.gameConfig.fontFamily = "Fira Code Willowdale"
 mdw.gameConfig.contentFontSize = 11
 ```
 
@@ -174,11 +174,26 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 
 The default `fontFamily` is Mudlet's bundled monospace, so a plain install
 always has it. MDW ships no font of its own: a package seeding its own face
-must also ship the `.ttf`/`.otf`. If the named font is not loaded (or unloads
-while the package shipping it updates itself), MDW renders in Bitstream Vera
-Sans Mono for that session without overwriting the saved preference, and picks
-the font back up once it is available again. `mdw.setFontFamily(name)` changes
-it at runtime - see [Scripted Control](Scripted-Control).
+must also ship the `.ttf`/`.otf`, under a family name of its own - see
+[the note on bundling a font](#bundling-a-font). If the named font is not
+loaded (or unloads while the package shipping it updates itself), MDW renders
+in Bitstream Vera Sans Mono for that session without overwriting the saved
+preference, and picks the font back up once it is available again.
+`mdw.setFontFamily(name)` changes it at runtime - see
+[Scripted Control](Scripted-Control).
+
+### Bundling a font
+
+A package that bundles a font should give it a family name of its own rather
+than the upstream one - `Fira Code Willowdale`, not `Fira Code`. Mudlet
+registers a package's fonts with `QFontDatabase::addApplicationFont` and
+tracks them BY FILE, not by family, so a player who already has the upstream
+font installed ends up with two families of the same name in Qt's database.
+Which one renders is undocumented and platform-dependent, and it goes wrong
+only on the machines that happen to have the font, so it survives testing.
+Renaming the bundled copy also leaves the player's own font untouched. Check
+the licence first: renaming is required for a font whose licence declares a
+Reserved Font Name, and permitted for one that does not.
 
 ## Example Widgets
 
