@@ -35,10 +35,29 @@ Layout is saved automatically when:
 - A scripted placement, size, or visibility change is made ([Scripted Control](Scripted-Control))
 - Your package calls `mdw.saveLayout()` after changing `mdw.gameSettings`
 
+Saves are **batched** across an operation that touches many widgets. Building
+the UI or tearing it down would otherwise write the file once per widget -
+dozens of times for a single package update - and each of those writes records
+a UI mid-change, which the next build would then restore. A build writes once,
+at the end; a teardown writes nothing at all, because the layout worth keeping
+is the one from before it started.
+
+If you do something that touches many widgets yourself, batch it the same way:
+
+```lua
+mdw.deferLayoutSaves()
+-- ... create, dock or destroy a pile of widgets ...
+mdw.resumeLayoutSaves(true)   -- write once now (false: write nothing)
+```
+
+The pair nests, so it is safe to use inside code that MDW has already batched.
+
 ## Layout API
 
 ```lua
 mdw.saveLayout()       -- Manually save current layout
+mdw.deferLayoutSaves() -- Hold saves; nestable
+mdw.resumeLayoutSaves(save) -- Release one level; `save` writes once at the last
 mdw.loadLayout()       -- Manually load saved layout (usually automatic)
 mdw.clearLayout()      -- Delete the saved layout file; defaults apply on the next profile load
 mdw.resetLayout(opts)  -- Delete it AND rebuild the UI from the factory defaults right now

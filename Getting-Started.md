@@ -244,7 +244,37 @@ registerNamedEventHandler(mygame.packageName, "mdwBootstrapLoad", "sysLoadEvent"
   function() mygame.ensureMdw() end)
 ```
 
-This composes with the rest of the contract rather than replacing it. Your seeds (`mdw.onReady`, `mdw.gameConfig`, `mdw.gamePackages`) are already in place when MDW's install runs `setup`, so MDW builds your UI by itself - there is nothing to "activate" afterwards. A player who already has a newer MDW than your minimum is left alone. A player with an older one keeps a working UI until the new file is on disk, and MDW's own uninstall/install path preserves the layout across the swap. Keep the `mdw.version` gate in your `onReady` callback as the fallback for a bootstrap that could not complete (no network, a Mudlet older than 4.14), and have it say that MDW is being fetched rather than asking the player to update it by hand. Updating your own package stays your package's business (see [Branding and one-button uninstall](#branding-and-one-button-uninstall) for the reaper); the bootstrap only acts again when a new release of yours raises the minimum.
+This composes with the rest of the contract rather than replacing it. Your seeds (`mdw.onReady`, `mdw.gameConfig`, `mdw.gamePackages`) are already in place when MDW's install runs `setup`, so MDW builds your UI by itself - there is nothing to "activate" afterwards. A player who already has a newer MDW than your minimum is left alone. A player with an older one keeps a working UI until the new file is on disk, and MDW's own uninstall/install path preserves the layout across the swap. Keep the `mdw.version` gate in your `onReady` callback as the fallback for a bootstrap that could not complete (no network, a Mudlet older than 4.14), and have it say that MDW is being fetched rather than asking the player to update it by hand. Updating your own package stays your package's business, but MDW does the swap for you - see [Updating your own package](#updating-your-own-package) below; the bootstrap only acts again when a new release of yours raises the minimum.
+
+## Updating your own package
+
+```lua
+local ok, why = mdw.swapPackage("MyGameUI", downloadedFile)
+if not ok then
+  cecho("<red>Update failed: " .. why .. "\n")   -- known immediately
+end
+```
+
+**A package cannot reliably swap itself.** The code running the swap lives inside the package being uninstalled, so it cannot check the result and cannot report a failure - and Mudlet will ACCEPT an install offered before the uninstall has finished and then silently ignore it, leaving the player with no package and nothing said. The workaround package authors reach for is `uninstallPackage(name)`, `tempTimer(1, ...)`, `installPackage(path)` and a watchdog to notice when that guess was wrong.
+
+MDW is not the package being removed, so it does both halves back to back and hands back what Mudlet actually reported. Verifying the file stays yours - only you know what a valid build of your package looks like - and MDW refuses to swap itself, which is that same problem in reverse: a package built on MDW is what moves MDW.
+
+Two things to know about what happens next:
+
+- MDW re-runs your `onReady` when Mudlet reports the install finished (on `sysInstallPackage`), whether the install came from `swapPackage` or from a player installing your package by hand. Your creations are reaped by ownership stamp on the way out, and this puts them back.
+- **That re-run does not restore placement.** Only a full `mdw.setup()` loads the layout, so widgets recreated by an `onReady` re-run exist in `mdw.widgets` without being on screen. Finish an update with `mdw.rebuild()` - it is idempotent, it costs a fraction of a second, and it is what makes the UI come back whole.
+
+If a package comes back half-built, `mdw.debugMode = true` traces the whole sequence - see [Debugging](Debugging).
+
+### Removing your package
+
+If your package installed MDW, consider taking it with you when the game or the player asks for the UI to be removed:
+
+```lua
+if mdw and mdw.uninstall then mdw.uninstall() end
+```
+
+That removes every registered game package, restores the main console font and background, deletes the saved layout, and removes MDW. Removing only your own package leaves behind the framework you installed, its layout file and the font it applied. An ordinary uninstall from Mudlet's package manager should still leave MDW running - that is not a request to remove the interface.
 
 ## Where to go next
 
