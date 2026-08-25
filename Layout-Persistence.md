@@ -52,6 +52,35 @@ mdw.resumeLayoutSaves(true)   -- write once now (false: write nothing)
 
 The pair nests, so it is safe to use inside code that MDW has already batched.
 
+**Hold it across your own uninstall cleanup too.** A `sysUninstallPackage`
+handler that destroys its widgets is dismantling and saving at the same time,
+and the file it leaves behind is one with those widgets missing - which is then
+what a reinstall restores. Bracket the cleanup and release without writing:
+
+```lua
+mdw.deferLayoutSaves()
+-- ... destroy your widgets, remove your bars, withdraw your registrations
+mdw.resumeLayoutSaves(false)   -- release WITHOUT writing
+```
+
+The layout worth keeping is the one from before the uninstall started, and it is
+already on disk. MDW's own reap holds the lock for the same reason, but the order
+of two handlers on one event is nobody's to choose, so hold it yourself.
+
+## Layouts Across a Package Update
+
+A package update is an uninstall immediately followed by an install, so the
+package that comes back is the same package - and MDW restores it rather than
+letting it rebuild from scratch. Before your `onReady` re-runs, MDW re-seeds the
+saved records for widgets that are not currently present; after it, the groups
+they were in are re-formed. The player keeps their sizes, per-widget font
+adjustments, closed widgets, and grouping, including a widget they had dragged
+into a group belonging to another package or to MDW itself.
+
+This is read from the saved file rather than from the widgets being removed,
+which is why the hold above matters: the file is the only intact record by the
+time MDW rebuilds.
+
 ## Layout API
 
 ```lua

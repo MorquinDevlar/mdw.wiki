@@ -156,6 +156,27 @@ Registration also works in the other direction. Everything created while your `o
 
 Well-behaved packages still clean up in their own `sysUninstallPackage` handler too (destroy widgets, withdraw `mdw.setPromptGauges(nil)` / `mdw.setPromptBarMenu(nil)`, remove the `mdw.onReady` / `mdw.onTeardown` / `mdw.gamePackages` entries) - the automatic reap is guarded and idempotent, so doing both is safe, and your own handler also covers older MDW versions.
 
+**If that handler destroys your widgets, hold the layout save across it.** Every
+`widget:destroy()` asks MDW to save, and a save writes from the *live* registry -
+so a handler that dismantles as it saves records a layout file with your widgets
+missing, and the reinstall then restores that. MDW's own reap holds the lock for
+the same reason, but which of the two `sysUninstallPackage` handlers Mudlet runs
+first is not yours to choose:
+
+```lua
+function myGame.onUninstall(_, package)
+  if package ~= "MyPkg" then return end
+  local held = mdw and mdw.deferLayoutSaves and mdw.resumeLayoutSaves
+  if held then mdw.deferLayoutSaves() end
+  -- ... destroy your widgets, remove your bars, withdraw your registrations
+  if held then mdw.resumeLayoutSaves(false) end   -- release WITHOUT writing
+end
+```
+
+`resumeLayoutSaves(false)` releases without writing: the layout worth keeping is
+the one from before the uninstall started, and it is already on disk. See
+[Layout Persistence](Layout-Persistence).
+
 ## Chrome bars
 
 For fixed strips that are chrome rather than widgets - a status line, a second prompt-style bar - `mdw.createBar` places a full-span bar between the docks: `edge = "top"` bars stack downward below the header, `edge = "bottom"` bars stack upward above the prompt bar. MDW owns geometry (border reservation, window resize, sidebar interplay, theme restyle, teardown); you own the content. Create from `onReady`, like widgets:
@@ -262,7 +283,7 @@ MDW is not the package being removed, so it does both halves back to back and ha
 Two things to know about what happens next:
 
 - MDW re-runs your `onReady` when Mudlet reports the install finished (on `sysInstallPackage`), whether the install came from `swapPackage` or from a player installing your package by hand. Your creations are reaped by ownership stamp on the way out, and this puts them back.
-- **That re-run does not restore placement.** Only a full `mdw.setup()` loads the layout, so widgets recreated by an `onReady` re-run exist in `mdw.widgets` without being on screen. Finish an update with `mdw.rebuild()` - it is idempotent, it costs a fraction of a second, and it is what makes the UI come back whole.
+- **That re-run restores placement.** MDW treats a package coming back mid-session as a restore, not a fresh build: it re-seeds your widgets' saved records from the layout file before your callback runs, and re-forms the groups they were in once it has finished. The player gets the layout they arranged, not your first-run defaults - including a widget they had dragged into another package's group, which goes back into it. `mdw.rebuild()` remains the recovery hatch if a UI still comes back wrong, but an update does not depend on it.
 
 If a package comes back half-built, `mdw.debugMode = true` traces the whole sequence - see [Debugging](Debugging).
 
