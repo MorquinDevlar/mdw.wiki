@@ -78,10 +78,11 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `promptGaugeRowGap` | 2 | Gap between the gauge row and the prompt text (px) |
 | | `promptGaugeMaxWidth` | 300 | Cap on a single prompt-bar gauge's width (px) |
 | **Widget Rows** (see [Widget Rows](Widget-Rows)) |
-| | `rowGaugeHeight` | 16 | Default height of a gauge row (px) |
+| | `rowGaugeHeight` | 16 | Default height of a gauge or slider row (px) |
 | | `rowTextHeight` | 18 | Default height of a text row (px) |
 | | `rowGap` | 3 | Vertical gap between rows (px) |
-| | `rowRightWidth` | 64 | Slice a gauge row's `rightText` carves off (px) |
+| | `rowRightWidth` | 64 | Slice a gauge or slider row's `rightText` carves off (px) |
+| | `rowSliderStep` | 5 | Units one wheel notch moves a slider row (the row's `step` overrides) |
 | | `menuButtonSize` | 20 | Size of the settings (vertical-ellipsis) buttons (px) |
 | | `menuButtonFontSize` | 14 | Glyph size of those buttons (pt) |
 | **Tabs** |
