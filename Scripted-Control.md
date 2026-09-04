@@ -56,6 +56,29 @@ The Font Size menu's `+`/`-` rows are thin wrappers over these setters; a setter
 | `mdw.describeLayout()` | The layout as plain data: `{ sidebars = { left/right = { visible, width } }, promptBar = { visible, height }, theme, fonts, docks = { left/right = { rows = { { occupants } } } }, floating = { occupant... }, hidden = { { name, title, reason } } }`. An occupant is `{ group, members = { { name, title } }, active, height, fill, visible, docked }`; side-by-side columns are flattened into the row's occupant list in column order. `reason` is `closed`, `group_hidden`, or `sidebar_hidden` |
 | `mdw.resetLayout(opts)` | Delete the saved layout, restore the factory value of every persisted key (`mdw.layoutDefaults`), and rebuild the UI now. `opts.keepGameSettings` (default `true`) preserves `mdw.gameSettings`; `originalMainFontSize` and `originalMainFont` always survive, since they are the uninstall restore values |
 
+## Rows in the gear menu
+
+The gear dropdown holds MDW's own Rebuild UI and Uninstall. A game package can put its own rows above them - a diagnostics panel, a mode switch, anything belonging to the UI rather than to one widget.
+
+| Function | Does |
+|----------|------|
+| `mdw.addMenuItem(spec)` | Add (or replace) one row: `{ id, label, onClick, checked? }`. A known `id` replaces that row in place, so re-declaring never duplicates or reorders. `"ok"`, `"replaced"`, or `"invalid"` (no `id`, or no `label`) |
+| `mdw.removeMenuItem(id)` | Withdraw one row by hand. `"ok"` or `"unknown_item"` |
+| `mdw.menuItems()` | The declared rows in display order, as `{ id, label, checked, owner }` - a copy, with getters resolved. `checked` is `nil` for a row that declared none |
+
+```lua
+mdw.addMenuItem({
+  id = "connstats",
+  label = "Connection Stats",
+  checked = function() return mdw.isWidgetShown(mdw.widgets["Connection"]) end,
+  onClick = function() mdw.toggleWidget("Connection") end,
+})
+```
+
+`label` and `checked` may each be a **function** instead of a value. The gear is rebuilt every time it opens, so a getter is read then - which is how the row above shows a live tick without your package repainting anything. A `checked` of `nil` draws no checkbox; `false` draws an empty one.
+
+Declare your rows from your `onReady` callback, on every build. Rows declared there are stamped with your package and reaped with it, the same as your widgets.
+
 ## Example
 
 ```lua
