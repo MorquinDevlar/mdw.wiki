@@ -63,7 +63,7 @@ mdw.addToStack("Group1", "Log", 1)
 mdw.removeFromStack("Group1", "Log")
 ```
 
-The named, set-semantics counterparts - `mdw.groupWidget(name, targetName)`, `mdw.ungroupWidget(name)`, `mdw.floatWidget(name)`, `mdw.dockWidget(name, side, position)` - return `ok, code` and re-lay and save like a drag does; they are the right layer for commands and hotkeys. See [Scripted Control](Scripted-Control).
+The named, set-semantics counterparts - `mdw.groupWidget(name, targetName)`, `mdw.ungroupWidget(name)`, `mdw.floatWidget(name, opts)`, `mdw.dockWidget(name, side, position)` - return `ok, code` and re-lay and save like a drag does; they are the right layer for commands and hotkeys. See [Scripted Control](Scripted-Control).
 
 ## Groups and the class APIs
 

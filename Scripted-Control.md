@@ -20,7 +20,7 @@ These functions are plain set-semantics: each applies a change and returns `ok, 
 | `mdw.showWidget(name)` | Reveal a widget and front its tab. Puts it BACK where it was: into the group it was closed from, else at the end of the dock it came from; returns `"sidebar_hidden"` instead of forcing a group into a hidden sidebar |
 | `mdw.hideWidget(name)` | Close its tab when it has siblings, else hide its (lone) group |
 | `mdw.focusWidget(name)` | `showWidget`, then raise its group above other floating groups |
-| `mdw.floatWidget(name)` | Give it a group of its own, floating centred (cascaded past other floats) |
+| `mdw.floatWidget(name, opts)` | Give it a group of its own, floating. Centred and cascaded past other floats by default; `opts.anchor` puts it in a corner instead (see below) |
 | `mdw.dockWidget(name, side, position)` | Its own group docked `"left"`/`"right"`, at the `"top"` or (default) bottom of that dock |
 | `mdw.groupWidget(name, targetName)` | Add it to `targetName`'s group as a tab, fronted (migrating out of its old group) |
 | `mdw.ungroupWidget(name)` | Pull it out of its group into one of its own, directly below the old group (or floating, when the old group floats) |
@@ -28,6 +28,25 @@ These functions are plain set-semantics: each applies a change and returns `ok, 
 | `mdw.setPromptBarVisible(on)` | Show or hide the prompt bar by value |
 
 One deliberate divergence from the mouse: the **Widgets** menu reveals a hidden widget floating in the centre, because the player can drag it from there. `showWidget` puts it back where it was instead - a keyboard user cannot drag a float back into a dock.
+
+### Anchoring a float to a corner
+
+A panel that belongs in a corner rather than in a dock - a HUD readout, a diagnostics pane - takes an anchor:
+
+```lua
+mdw.floatWidget("Connection", { anchor = "topright" })
+```
+
+`opts.anchor` is `"topleft"`, `"topright"`, `"bottomleft"`, `"bottomright"` or `"center"` (the default); `opts.margin` is the gap from the two edges a corner sits against, `mdw.config.floatMargin` (10) by default. An unknown anchor is refused with `"invalid"`.
+
+The corner is a corner of the **main console area** - the window less the visible sidebars, the header, the prompt bar and any [chrome bars](Configuration) - not of the window. Turn a sidebar off and the same anchor reaches the window edge; add a top bar and everything anchored to the top moves down with it. `mdw.floatPos(anchor, w, h, margin)` returns those positions on their own, for placing something MDW does not own.
+
+Two differences from a centred float:
+
+- **No cascade.** A centred float steps down-and-left past any float already there so titles stay visible, because a centred reveal has no opinion about where it lands. A caller who named a corner does, so it is placed exactly - and two panels anchored to the same corner sit on top of each other.
+- **It moves a float that is already floating.** A bare `mdw.floatWidget` on a lone floating group reports `"already"` and only raises it; with an anchor, a group sitting somewhere else is exactly the case that has to move.
+
+Anchor once, on your package's first run, rather than every time you reveal the panel. MDW saves a float's `x`/`y` in the layout and `mdw.showWidget` brings a hidden float back where it was, so the player's own arrangement survives every close and reopen - see [Layout Persistence](Layout-Persistence).
 
 ## Sizes and fonts
 
