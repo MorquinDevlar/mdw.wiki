@@ -6,6 +6,17 @@ MDW widgets are moved, docked, grouped, and resized by dragging. A short movemen
 
 Drag a floating widget by its title bar to move it. The widget follows the cursor and stays floating - a title-bar drag never docks it. To dock a widget, drag its **tab** (see below).
 
+### Snapping
+
+A dragged float snaps flush when an edge comes within `floatSnapDistance` (8 pixels) of something to line up with:
+
+- the **main console area's** own edges - the window less the visible sidebars, the header, the prompt bar and any chrome bars;
+- the edges of the **other floating groups**, both ways round: left to left and right to right so two panels line up in a column, and right to left or bottom to top so they sit side by side or stacked.
+
+The right-hand edge stops short of the main console's scrollbar (`mainScrollBarWidth`), so a float snapped to that side never covers it.
+
+The two axes are decided independently, so a drag can snap to the top edge while staying free horizontally. The nearest target wins, and the container's edges are weighed before the neighbours' - against a float already sitting flush at an edge, both land on the same line rather than a pixel apart. Set `floatSnapDistance` to 0 to turn snapping off and drag by the pixel.
+
 ## Docking and the tab drag
 
 Every widget carries a tab (its title reads as a tab even when it is on its own). Dragging that tab is how you dock, undock, and combine widgets:

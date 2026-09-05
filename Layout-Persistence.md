@@ -5,7 +5,7 @@ MDW automatically saves and restores widget layouts across profile reloads and p
 ## What's Saved
 
 - Widget dock positions (left, right, or floating)
-- Widget sizes and positions
+- Widget sizes and positions, floating groups included - a float's position is its whole placement, so it is restored from the record rather than re-derived
 - Row order and side-by-side arrangements (including width ratios)
 - Visibility state
 - Active tab and tab order for tabbed widgets
