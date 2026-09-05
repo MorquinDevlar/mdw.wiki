@@ -187,12 +187,14 @@ mdw.onReady["MyGame"] = function()
     name = "MyStatus",
     edge = "top",
     console = true,          -- a MiniConsole to render into
+    reflow = renderMyStatus,  -- repaint; called on every layout pass
     -- height = 24,          -- default mdw.config.barHeight
     -- css = "...",          -- custom background; omit for the theme's
   })
-  bar.console:cecho("<green>Ready")
 end
 ```
+
+Give a bar a `reflow` and MDW calls it whenever the bar's width changes - window resize, sidebar toggle, splitter drag, font-family change - and once as the bar is created, so the callback is the only place that has to paint it. This is the bar's half of `Widget:reflow`: MDW replays a widget's echo buffer for it, but a bar has no buffer, so the owner supplies the repaint. It runs on every mouse move of a live drag, unlike a widget's deferred reflow, so it must be a cheap repaint from state - clear the console and redraw, no buffering and no `send`. A bar without a `reflow` behaves as before: MDW resizes it and leaves its content alone.
 
 `mdw.removeBar(name)` destroys a bar; `mdw.setBarVisible(name, false)` hides it and returns its strip to the main console. Going through MDW here is not optional politeness: Mudlet's `setBorder*` is global state that MDW re-applies on every reconnect, so border space reserved behind its back would be clobbered.
 
