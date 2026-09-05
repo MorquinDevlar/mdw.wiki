@@ -41,6 +41,8 @@ mdw.floatWidget("Connection", { anchor = "topright" })
 
 The corner is a corner of the **main console area** - the window less the visible sidebars, the header, the prompt bar and any [chrome bars](Configuration) - not of the window. Turn a sidebar off and the same anchor reaches the window edge; add a top bar and everything anchored to the top moves down with it. `mdw.floatPos(anchor, w, h, margin)` returns those positions on their own, for placing something MDW does not own.
 
+A right-hand anchor keeps `mdw.config.mainScrollBarWidth` (15) clear as well as the margin: Mudlet draws the main console's scrollbar inside the console's own right edge, so an anchor measured to that edge alone puts the panel underneath it. Left anchors and centring are untouched. Lower it on a profile whose scrollbar is narrower, or hidden.
+
 Two differences from a centred float:
 
 - **No cascade.** A centred float steps down-and-left past any float already there so titles stay visible, because a centred reveal has no opinion about where it lands. A caller who named a corner does, so it is placed exactly - and two panels anchored to the same corner sit on top of each other.
