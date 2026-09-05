@@ -39,7 +39,7 @@ mdw.floatWidget("Connection", { anchor = "topright" })
 
 `opts.anchor` is `"topleft"`, `"topright"`, `"bottomleft"`, `"bottomright"` or `"center"` (the default); `opts.margin` is the gap from the two edges a corner sits against, `mdw.config.floatMargin` (10) by default. An unknown anchor is refused with `"invalid"`.
 
-The corner is a corner of the **main console area** - the window less the visible sidebars, the header, the prompt bar and any [chrome bars](Configuration) - not of the window. Turn a sidebar off and the same anchor reaches the window edge; add a top bar and everything anchored to the top moves down with it. `mdw.floatPos(anchor, w, h, margin)` returns those positions on their own, for placing something MDW does not own.
+The corner is a corner of the **main console area** - the window less the visible sidebars, the header, the prompt bar and any [chrome bars](Configuration) - not of the window. It is measured exactly as MDW reserves those strips, `dockGap` included, so both edges of a corner show the same margin. Turn a sidebar off and the same anchor reaches the window edge; add a top bar and everything anchored to the top moves down with it. `mdw.floatPos(anchor, w, h, margin)` returns those positions on their own, for placing something MDW does not own.
 
 A right-hand anchor keeps `mdw.config.mainScrollBarWidth` (15) clear as well as the margin: Mudlet draws the main console's scrollbar inside the console's own right edge, so an anchor measured to that edge alone puts the panel underneath it. Left anchors and centring are untouched. Lower it on a profile whose scrollbar is narrower, or hidden.
 
