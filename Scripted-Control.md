@@ -100,6 +100,63 @@ mdw.addMenuItem({
 
 Declare your rows from your `onReady` callback, on every build. Rows declared there are stamped with your package and reaped with it, the same as your widgets.
 
+## Your own menu in the header bar
+
+When the choices are a set rather than a single action - combat modes, map layers, channel filters - give them a dropdown of their own next to Font Size and Theme instead of stacking rows in the gear. Your menus follow MDW's own five, so none of those move.
+
+| Function | Does |
+|----------|------|
+| `mdw.addHeaderMenu(spec)` | Add (or replace) one dropdown: `{ id, title, items }`. A known `id` replaces it in place. `"ok"`, `"replaced"`, or `"invalid"` (no `id`, no `title`, or `items` that is neither a table nor a function) |
+| `mdw.removeHeaderMenu(id)` | Withdraw one menu by hand, button and all. `"ok"` or `"unknown_menu"` |
+| `mdw.headerMenus()` | The declared menus in bar order, as `{ id, title, owner }` - a copy |
+
+```lua
+mdw.addHeaderMenu({
+  id = "combat",
+  title = "Combat",
+  items = function() return {
+    { label = "Auto-attack", checked = mdw.gameSettings.MyGame.auto,
+      keepOpen = true, onClick = function() toggleAuto() end },
+    { separator = true },
+    { label = "Reset counters", onClick = function() send("reset") end },
+  } end,
+})
+```
+
+Rows take the same shape as a [context menu](Context-Menus)'s: `{ label, onClick }` actions, `{ separator = true }` dividers, `checked` for a `[x]`/`[ ]` box, and `keepOpen` to re-open the menu after the click so a toggled box redraws.
+
+`items` may be a **function** returning the array. It is re-evaluated on every open, so the menu can list what exists right now - your open channels, the current room's exits. A row's `label` and `checked` may be getters for the same reason. `title` is the button's text and must be a plain string: the bar is laid out from its glyph width once, not re-measured per open, so keep it short.
+
+### Row kinds
+
+| Row | Shape |
+|-----|-------|
+| Action | `{ label, onClick, checked?, keepOpen? }`. `checked` nil draws no box, `false` an empty one; `keepOpen` re-opens the menu after the click so a toggled box redraws |
+| Split action | The same plus `onCheck`: the CHECKBOX runs `onCheck` (and always re-opens), the rest of the row runs `onClick`. A list row whose box and whose text mean different things - a tick beside a title that plays |
+| Inert | A row with neither `onClick` nor `onCheck`: no pointer cursor, no hover highlight. For captions and hints |
+| Divider | `{ separator = true }` |
+| Slider | `{ type = "slider", value, max, step, text, front, back, fgColor, fontSize, textStyle, onChange, onPreview }` - the widget slider row's fields, through the same gesture code. Dragged, not clicked; the menu stays open while the pointer is down |
+| Segments | `{ parts = { ... } }` - labels, checkboxes and sliders laid left to right, each with its own hit zone |
+
+A slider's `value` should be read from your own state inside the `items` function, so every open opens at what the game currently holds.
+
+`parts` makes "Volume [====] [ ] Mute" one row rather than three:
+
+```lua
+{ parts = {
+    { label = "Volume" },
+    { type = "slider", flex = true, value = vol, max = 100,
+      onChange = function(v) setVolume(v) end },
+    { label = "Mute", checked = muted, onCheck = function() toggleMute() end },
+  } }
+```
+
+Each part takes the same fields it would as a whole row. One may be `flex` and takes whatever width the fixed ones leave, never shrinking below 12 glyphs. A segment with no callback is inert, like a row with none.
+
+Re-declaring a menu that is currently OPEN repaints it in place: pass the same `id` from your own data handler and a checkbox the server confirms a moment after the click catches up on screen, instead of sitting stale until the player reopens the menu.
+
+Declare your menus from your `onReady` callback, on every build, like your gear rows. They are stamped with your package and reaped with it, and they survive an MDW update without your scripts re-running.
+
 ## Example
 
 ```lua
