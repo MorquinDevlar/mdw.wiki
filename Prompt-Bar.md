@@ -93,6 +93,8 @@ mdw.setPromptGaugeValue("hp", vitals.hp, vitals.maxhp, "HP " .. vitals.hp)
 mdw.setPromptGaugeStyle("hp", lowHpFillCss)  -- e.g. color bands; nil keeps a part
 ```
 
+A call that changes nothing the gauge already shows - the same value, maximum and label, or the same stylesheets - is skipped, so feeding both from every payload costs nothing between changes.
+
 `mdw.setPromptGauges(nil)` removes the row (call it from your package's uninstall handler). The declaration survives teardown the way `onReady` does, so a rebuild restores the row before your package re-declares it. Related options: `promptGaugeHeight`, `promptGaugeGap`, `promptGaugeRowGap`, `promptGaugeMaxWidth` in [Configuration](Configuration).
 
 ## Settings Button

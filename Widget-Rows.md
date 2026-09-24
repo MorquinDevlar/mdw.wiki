@@ -59,7 +59,7 @@ The row's `text` is always the game's to write - MDW never invents a label - so 
 
 ## Calling it from a renderer
 
-Call `setWidgetRows` on every GMCP push. Rows are diffed by their `(type, id)` sequence (a row gaining or losing `rightText` counts as a shape change) and updated in place when the sequence is unchanged, so per-combat-beat repaints never recreate Qt elements; stylesheets restyle only when the strings change.
+Call `setWidgetRows` on every GMCP push. Rows are diffed by their `(type, id)` sequence (a row gaining or losing `rightText` counts as a shape change) and updated in place when the sequence is unchanged, so per-combat-beat repaints never recreate Qt elements - and a value, stylesheet or row position is only re-applied when it changed.
 
 MDW owns layout and resize (the rows track a live drag), tab-switch visibility (rows created while their widget sits behind another group tab stay hidden until that tab is selected), z-order, and teardown. Rows that would poke out of the bottom of the widget are hidden rather than painting over a neighbour.
 
