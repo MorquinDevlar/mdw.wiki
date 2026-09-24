@@ -26,6 +26,11 @@ at. The lifecycle prints who did what, in order:
 [DEBUG] onInstall MyGameUI: re-running onReady for owner MyGameUI
 ```
 
+A swap that lands while Mudlet saves the profile shows
+`swapPackage: Mudlet will not uninstall MyGameUI yet (saving the profile?) - retrying in 1s`
+before the uninstall goes through, or `the install of MyGameUI is queued behind a profile save`
+after it. Both are normal and resolve by themselves within seconds.
+
 The `onInstall` line is the one that usually answers the question. MDW rebuilds
 a reinstalled game package by re-running its `onReady`, and it only does that
 when all three hold:

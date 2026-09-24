@@ -275,12 +275,17 @@ This composes with the rest of the contract rather than replacing it. Your seeds
 local ok, why = mdw.swapPackage("MyGameUI", downloadedFile)
 if not ok then
   cecho("<red>Update failed: " .. why .. "\n")   -- known immediately
+elseif why then
+  -- "retrying" or "queued": Mudlet is saving the profile, and the new copy
+  -- announces itself on sysInstallPackage once it lands
 end
 ```
 
 **A package cannot reliably swap itself.** The code running the swap lives inside the package being uninstalled, so it cannot check the result and cannot report a failure - and Mudlet will ACCEPT an install offered before the uninstall has finished and then silently ignore it, leaving the player with no package and nothing said. The workaround package authors reach for is `uninstallPackage(name)`, `tempTimer(1, ...)`, `installPackage(path)` and a watchdog to notice when that guess was wrong.
 
 MDW is not the package being removed, so it does both halves back to back and hands back what Mudlet actually reported. Verifying the file stays yours - only you know what a valid build of your package looks like - and MDW refuses to swap itself, which is that same problem in reverse: a package built on MDW is what moves MDW.
+
+One thing stops the two halves happening at once. Mudlet refuses every uninstall while it saves the profile, and Mudlet 5 queues every install behind the save - and installing or removing a package is what starts one, so a swap made a second after installing MDW lands in it. `swapPackage` checks Mudlet's package list instead of trusting either call: a refused uninstall is retried after 1, 2, 4 and 8 seconds, and a queued install lands when the save ends. It returns `true` plus `"retrying"` or `"queued"` for those, and the new copy announces itself on `sysInstallPackage` as usual. A retry that still fails is reported by MDW, with the path of the file to install by hand.
 
 Two things to know about what happens next:
 
