@@ -26,6 +26,7 @@ These functions are plain set-semantics: each applies a change and returns `ok, 
 | `mdw.ungroupWidget(name)` | Pull it out of its group into one of its own, directly below the old group (or floating, when the old group floats) |
 | `mdw.setSidebarVisible(side, on)` | Show or hide a sidebar by value |
 | `mdw.setPromptBarVisible(on)` | Show or hide the prompt bar by value |
+| `mdw.setInputBarVisible(on)` | Show or hide the input bar by value (see [Getting Started](Getting-Started#the-input-bar)). Refuses with `"unsupported"` on a Mudlet that cannot place its input line and `"disabled"` when the UI was built without the bar (no game asked for it, or not yet - `mdw.rebuild()` brings it in). `mdw.isInputBarVisible()` reads it |
 
 One deliberate divergence from the mouse: the **Widgets** menu reveals a hidden widget floating in the centre, because the player can drag it from there. `showWidget` puts it back where it was instead - a keyboard user cannot drag a float back into a dock.
 
@@ -74,7 +75,7 @@ The Font Size menu's `+`/`-` rows are thin wrappers over these setters; a setter
 
 | Function | Does |
 |----------|------|
-| `mdw.describeLayout()` | The layout as plain data: `{ sidebars = { left/right = { visible, width } }, promptBar = { visible, height }, theme, fonts, docks = { left/right = { rows = { { occupants } } } }, floating = { occupant... }, hidden = { { name, title, reason } } }`. An occupant is `{ group, members = { { name, title } }, active, height, fill, visible, docked }`; side-by-side columns are flattened into the row's occupant list in column order. `reason` is `closed`, `group_hidden`, or `sidebar_hidden` |
+| `mdw.describeLayout()` | The layout as plain data: `{ sidebars = { left/right = { visible, width } }, promptBar = { visible, height }, inputBar = { available, visible, height }, theme, fonts, docks = { left/right = { rows = { { occupants } } } }, floating = { occupant... }, hidden = { { name, title, reason } } }`. An occupant is `{ group, members = { { name, title } }, active, height, fill, visible, docked }`; side-by-side columns are flattened into the row's occupant list in column order. `reason` is `closed`, `group_hidden`, or `sidebar_hidden` |
 | `mdw.resetLayout(opts)` | Delete the saved layout, restore the factory value of every persisted key (`mdw.layoutDefaults`), and rebuild the UI now. `opts.keepGameSettings` (default `true`) preserves `mdw.gameSettings`; `originalMainFontSize` and `originalMainFont` always survive, since they are the uninstall restore values |
 
 ## Rows in the gear menu

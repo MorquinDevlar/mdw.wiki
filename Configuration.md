@@ -70,6 +70,19 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `barHeight` | 24 | Default height for chrome bars (`mdw.createBar`) - see [Getting Started](Getting-Started) |
 | | `minPromptBarHeight` | 25 | Minimum prompt bar height when resizing |
 | | `minMainHeight` | 100 | Minimum main-console height preserved when resizing the prompt bar |
+| | `promptBarMenuGlyph` | U+22EE | The prompt bar's settings button glyph (e.g. `"\226\152\176"` for a U+2630 burger) |
+| | `promptBarMatchesMain` | false | Paint the prompt bar in the theme's `mainBackground` with no resting line over it, so it floats in the terminal |
+| | `promptBarPaddingX` | nil | One horizontal inset (px) for the prompt text, gauge row and settings button; nil keeps `contentPaddingLeft` and the button 2px from the edge |
+| **Input Bar** (see [Getting Started](Getting-Started#the-input-bar)) |
+| | `useInputBar` | false | Move Mudlet's main input line into a strip under the prompt bar. Opt-in for a game package; inert on a Mudlet without `setMainCommandLineGeometry` |
+| | `inputBarPaddingTop` / `Right` / `Bottom` / `Left` | 4 / 10 / 6 / 10 | The strip's padding around the field (px) |
+| | `inputBarFieldPadding` | 6 | Padding inside the field, every side (px) |
+| | `inputBarFieldPaddingY` | nil | Top and bottom padding inside the field, when it should differ from the sides; nil uses `inputBarFieldPadding` |
+| | `inputBarMaxRows` | 1 | Rows the field grows to (wrapped text, Shift+Return), pushing the prompt bar up; past it the text scrolls. Mudlet caps at 10 |
+| | `inputBarFieldRadius` | 4 | Corner radius of the field (px) |
+| | `inputBarBackgroundRGB` | nil | The strip's colour as `{ r, g, b }`; nil follows the theme's `mainBackground` |
+| | `inputBarFieldBackgroundRGB` | nil | The field's background; nil follows the theme's `menuBackground` |
+| | `inputBarFieldForegroundRGB` | nil | The field's text; nil follows the theme's `widgetForeground` |
 | | `promptPattern` | nil | Lua pattern matching the upper line(s) of a multi-line prompt (see [Prompt Bar](Prompt-Bar)) |
 | | `promptLineCount` | 1 | Blind fallback line count captured when `promptPattern` is nil |
 | | `usePromptTrigger` | true | Enable MDW's built-in prompt-capture trigger; set false to drive the prompt bar yourself |
@@ -85,6 +98,10 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `rowSliderStep` | 5 | Units one wheel notch moves a slider row (the row's `step` overrides) |
 | | `menuButtonSize` | 20 | Size of the settings (vertical-ellipsis) buttons (px) |
 | | `menuButtonFontSize` | 14 | Glyph size of those buttons (pt) |
+| **Console Scrollbars** |
+| | `styleConsoleScrollBars` | false | Thin rounded scrollbar handles on the main and widget consoles. Opt-in: it REPLACES any profile style sheet the player set via `setProfileStyleSheet`; MDW hands it back empty on teardown |
+| | `consoleScrollBarHandleRGB` | { 58, 53, 48 } | The handle's colour; the track is `mainBackground` |
+| | `consoleScrollBarHandleHoverRGB` | { 90, 82, 74 } | The handle under the pointer |
 | **Tabs** |
 | | `tabBarHeight` | 22 | Height of tab button bar |
 | | `tabPadding` | 5 | Horizontal padding inside tab buttons |

@@ -11,7 +11,7 @@ MDW automatically saves and restores widget layouts across profile reloads and p
 - Active tab and tab order for tabbed widgets
 - Tabbed groups: their members, order, and active tab (and each member's group)
 - Dock widths
-- Sidebar and prompt bar visibility
+- Sidebar, prompt bar and input bar visibility
 - Prompt bar height
 - Font sizes (content, main console, prompt offset, header, menu, and tab)
 - The font family (the one you chose, not a fallback MDW substituted for a session)
