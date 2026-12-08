@@ -107,12 +107,14 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | | `tabPadding` | 5 | Horizontal padding inside tab buttons |
 | | `tabGap` | 4 | Gap between group tabs so they read as separate tabs |
 | | `tabCloseWidth` | 16 | Reserved width for the close (x) on the active group tab |
+| | `groupTabTopInset` | 3 | Gap left above group tabs inside the bar; the tabs shrink by it |
 | **Menus** |
 | | `menuItemHeight` | 28 | Height of dropdown menu items |
 | | `menuPadding` | 8 | Vertical padding inside dropdown menus |
 | | `menuPaddingLeft` | 10 | Left padding for menu items (px) |
 | | `headerButtonPadding` | 12 | Right-side padding for header menu buttons |
-| | `menuWidth` | 150 | Width of the Sidebars and Widgets dropdown menus |
+| | `headerStatusGap` | 16 | Gap between the last header menu button and a game's header status text, and the least gap between any two of its parts - see [Scripted Control](Scripted-Control#your-status-in-the-header-bar) |
+| | `menuWidth` | 150 | Least width of the gear's dropdown, its Sidebars and Widgets flyouts, and a game's header menus |
 | | `menuOverlap` | 4 | Overlap between menu and header button border |
 | | `contextMenuTitleMax` | 40 | Longest context-menu title before "..." truncation (chars) - see [Context Menus](Context-Menus) |
 | | `contextMenuItemHeight` | 22 | Height of context-menu rows |
@@ -188,7 +190,7 @@ Available themes: **gold** (default), **fantasy**, **emerald**, **sapphire**, **
 | **Buffering** |
 | | `maxEchoBuffer` | 200 | Echo calls remembered per console so a resize can replay them at the new wrap width; caps how much history survives a resize |
 | **Sidebars Menu** |
-| | `sidebarsMenuItems` | (table) | Items in the Sidebars dropdown menu |
+| | `sidebarsMenuItems` | (table) | Items in the gear's Sidebars flyout |
 
 The default `fontFamily` is Mudlet's bundled monospace, so a plain install
 always has it. MDW ships no font of its own: a package seeding its own face

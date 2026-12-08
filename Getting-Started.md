@@ -194,7 +194,9 @@ mdw.onReady["MyGame"] = function()
 end
 ```
 
-Give a bar a `reflow` and MDW calls it whenever the bar's width changes - window resize, sidebar toggle, splitter drag, font-family change - and once as the bar is created, so the callback is the only place that has to paint it. This is the bar's half of `Widget:reflow`: MDW replays a widget's echo buffer for it, but a bar has no buffer, so the owner supplies the repaint. It runs on every mouse move of a live drag, unlike a widget's deferred reflow, so it must be a cheap repaint from state - clear the console and redraw, no buffering and no `send`. A bar without a `reflow` behaves as before: MDW resizes it and leaves its content alone.
+Give a bar a `reflow` and MDW calls it whenever the bar's width changes - window resize, sidebar toggle, splitter drag, font-family change - and once as the bar is created, so the callback is the only place that has to paint it. This is the bar's half of `Widget:reflow`: MDW replays a widget's echo buffer for it, but a bar has no buffer, so the owner supplies the repaint. It runs on every mouse move of a live drag, unlike a widget's own instance `reflow` (which waits for the release unless `liveReflow` is set), so it must be a cheap repaint from state - clear the console and redraw, no buffering and no `send`. A bar without a `reflow` behaves as before: MDW resizes it and leaves its content alone.
+
+A status short enough to share the header bar with the menu buttons - who the player is playing, a session clock - needs no bar of its own: `mdw.setHeaderStatus` puts one line of your text after the last header button, on the middle of the window and flush right, and gives the main console its row back. See [Scripted Control](Scripted-Control#your-status-in-the-header-bar).
 
 `mdw.removeBar(name)` destroys a bar; `mdw.setBarVisible(name, false)` hides it and returns its strip to the main console. Going through MDW here is not optional politeness: Mudlet's `setBorder*` is global state that MDW re-applies on every reconnect, so border space reserved behind its back would be clobbered.
 
@@ -211,8 +213,8 @@ mdw.gameConfig.inputBarFieldRadius = 5
 mdw.gameConfig.inputBarFieldPadding = 10
 ```
 
-- It needs a Mudlet that can place its input line (`setMainCommandLineGeometry` and `Geyser.MainCommandLine`). On any other the bar is inert: nothing is built, no border counts it, and the Sidebars menu does not offer it. `mdw.inputBarSupported()` says which you have.
-- The player turns it on and off from the Sidebars menu's **Input Bar** row, persisted in the layout like the prompt bar's; a script uses `mdw.setInputBarVisible(on)` (see [Scripted Control](Scripted-Control)).
+- It needs a Mudlet that can place its input line (`setMainCommandLineGeometry` and `Geyser.MainCommandLine`). On any other the bar is inert: nothing is built, no border counts it, and the gear's Sidebars menu does not offer it. `mdw.inputBarSupported()` says which you have.
+- The player turns it on and off from the **Input Bar** row of the gear's Sidebars menu, persisted in the layout like the prompt bar's; a script uses `mdw.setInputBarVisible(on)` (see [Scripted Control](Scripted-Control)).
 - One row, until it needs more: the field starts one row of the main console's font tall, plus its padding. Text that wraps or a Shift+Return grows it up to `inputBarMaxRows` rows (default 1), pushing the prompt bar up; past that it scrolls inside the field. MDW re-measures when the main console's font or size changes, whoever changed it.
 - While the line is placed, Mudlet hides its footer row. The replay, logging, emergency-stop and time-stamp buttons stay reachable from Mudlet's Toolbox and Options menus; the search field and the latency readout have no other place. When the player sends the line home with Mudlet's Compact input line toggle, MDW follows: the strip goes, its height returns to the main display, and the bar is recorded as off until they turn it on again.
 - The field's look is a style sheet on the main input line, which is the footer row's line too: MDW clears it when the bar is hidden or torn down, so a script's own `setCmdLineStyleSheet("main", ...)` does not survive the bar being switched off.

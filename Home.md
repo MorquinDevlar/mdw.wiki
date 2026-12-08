@@ -15,7 +15,7 @@ MDW gives your [Mudlet](https://www.mudlet.org/) profile a custom sidebar UI. Cr
 - **[Prompt Bar](Prompt-Bar)** - Displaying your MUD prompt with colors, multi-line prompts, a declarable gauge row, and a settings button
 - **[GMCP Integration](GMCP-Integration)** - Communication channels, character vitals, and tips
 - **[Configuration](Configuration)** - All configuration options and customization
-- **[Header Menus](Header-Menus)** - Admin, Sidebars, Widgets, Font Size, and Theme dropdown menus
+- **[Header Menus](Header-Menus)** - The gear menu and its Sidebars, Widgets, Font Size, and Theme flyouts
 - **[Layout Persistence](Layout-Persistence)** - What's saved (including game settings), when it saves, and the Layout API
 - **[Scripted Control](Scripted-Control)** - Driving the layout by name: show/hide/dock/group, sizes, fonts, describe and reset
 - **[Debugging](Debugging)** - Debug mode and diagnostic tools

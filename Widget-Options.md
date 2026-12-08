@@ -17,7 +17,7 @@
 | `overflow` | string | `"wrap"` | Text overflow mode: `"wrap"`, `"ellipsis"`, or `"hidden"` |
 | `fill` | boolean | false | Whether widget fills remaining dock column height (see note below) |
 | `fontAdjust` | number | 0 | Font size offset from the global content font size |
-| `liveReflow` | boolean | false | Re-run `reflow()` on every move of a live drag. Only for widgets whose reflow is a cheap repaint-from-state (a renderer bound as the instance `reflow`); echo-buffer replay is too heavy per move |
+| `liveReflow` | boolean | false | Re-run an instance `reflow()` on every move of a live drag. Only for a cheap repaint-from-state (a renderer bound as the instance `reflow`). The built-in echo-buffer replay needs no flag: it already runs live for the visible console |
 | `onClose` | function | nil | Callback when widget is hidden |
 | `onClick` | function | nil | Callback when content area is clicked |
 

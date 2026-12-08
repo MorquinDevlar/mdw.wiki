@@ -80,7 +80,7 @@ The Font Size menu's `+`/`-` rows are thin wrappers over these setters; a setter
 
 ## Rows in the gear menu
 
-The gear dropdown holds MDW's own Rebuild UI and Uninstall. A game package can put its own rows above them - a diagnostics panel, a mode switch, anything belonging to the UI rather than to one widget.
+The gear dropdown holds MDW's own rows: Sidebars, Widgets, Font Size and Theme at the top, each opening its menu beside the dropdown, and Rebuild UI and Uninstall at the bottom. A game package can put its own rows between them, with a divider on each side - a diagnostics panel, a mode switch, anything belonging to the UI rather than to one widget.
 
 | Function | Does |
 |----------|------|
@@ -103,7 +103,7 @@ Declare your rows from your `onReady` callback, on every build. Rows declared th
 
 ## Your own menu in the header bar
 
-When the choices are a set rather than a single action - combat modes, map layers, channel filters - give them a dropdown of their own next to Font Size and Theme instead of stacking rows in the gear. Your menus follow MDW's own five, so none of those move.
+When the choices are a set rather than a single action - combat modes, map layers, channel filters - give them a dropdown of their own in the header instead of stacking rows in the gear. Your menus follow the gear, in the order you declare them, so the gear never moves.
 
 | Function | Does |
 |----------|------|
@@ -157,6 +157,31 @@ Each part takes the same fields it would as a whole row. One may be `flex` and t
 Re-declaring a menu that is currently OPEN repaints it in place: pass the same `id` from your own data handler and a checkbox the server confirms a moment after the click catches up on screen, instead of sitting stale until the player reopens the menu.
 
 Declare your menus from your `onReady` callback, on every build, like your gear rows. They are stamped with your package and reaped with it, and they survive an MDW update without your scripts re-running.
+
+## Your status in the header bar
+
+The header's open stretch after the last menu button can carry one line of your own text in up to three parts: a left part straight after the buttons, a centre part on the middle of the window, and a right part flush with the window's right edge. It suits a short status the player glances at - who they are playing, a session clock, versions - without giving up a row of the main window to a [chrome bar](Getting-Started#chrome-bars).
+
+| Function | Does |
+|----------|------|
+| `mdw.setHeaderStatus(spec)` | Declare, replace or clear the text: `{ left, center, right }`, each one line of `decho` text or `nil`/`""` for an empty part. `nil` or `{}` clears all three. `"ok"`, or `"invalid"` (not a table, or a part that is not a string) |
+| `mdw.headerStatusColumns()` | The columns open for all the parts together, at the menu font, with room kept for three gaps: one after the buttons and one on each side of the centre part. 0 while the header is not built |
+
+```lua
+-- The parts share the count, so the centre part's length goes in too.
+local cols = mdw.headerStatusColumns()
+local who, full = "Playing as: " .. name, "Connection time: " .. clock
+mdw.setHeaderStatus({
+  center = "<196,163,90>Playing as: <153,153,153>" .. name,
+  right = "<153,153,153>" .. ((#who + #full <= cols) and full or clock),
+})
+```
+
+The text renders in the header's font and size, and a click on it closes an open menu, as a click on the bar does. Keep it ASCII: widths are measured one column per byte of the text without its colour tags. Spaces are painted as typed, so a run of them is a gap of that many columns (a label renders HTML, which would otherwise fold it into one).
+
+MDW owns where the text sits. It follows every route that moves a button (a menu font change, a game menu added, removed or retitled) and a window resize, and it never lets the text reach a button. The centre part is centred on the window's width, the middle of the whole header row rather than of the open stretch. Where that would bring it closer than `headerStatusGap` (see [Configuration](Configuration)) to what stands on its left (the buttons, or the left part's text) or to the right part's text, it slides aside just far enough to keep that gap on both sides. When the parts do not fit together, MDW hides whole parts in a fixed order: the centre part first, then the left, then the right, and it never shows a part while one later in that order is hidden. To shed pieces yourself instead of losing a whole part, declare the richest text whose parts together are no longer than `mdw.headerStatusColumns()`; a status that fits that count is always shown whole, whichever parts it has.
+
+Call it as often as the text changes; a clock declared once a second is what it is built for. A call that changes nothing reaches no label, and a new text is only re-echoed. The left and right parts move only when the buttons, the menu font or the window width do; the centre part moves with those too, and when it has slid aside and the text it keeps its gap from changes length. Declared from `onReady`, it carries your package's stamp and keeps it when your timer or GMCP handler re-declares it later, and your package's uninstall clears it. It also survives an MDW update or rebuild, so the rebuilt header shows your last text before your next call.
 
 ## Example
 
